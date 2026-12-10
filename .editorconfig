@@ -1,0 +1,16 @@
+# Titan Robotics Club editor settings, shared by FTC and FRC projects.
+# Only standard EditorConfig properties: VS Code (EditorConfig extension), Android Studio/IntelliJ and most other
+# editors understand them. Java formatting rules (braces, spacing, imports) live in .vscode/trc-java-formatter.xml.
+# While a project is still edited in Android Studio, the IntelliJ-specific ij_* properties may be appended below;
+# VS Code ignores them.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = crlf
+indent_size = 4
+indent_style = space
+tab_width = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+max_line_length = 120
