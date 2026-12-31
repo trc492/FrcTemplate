@@ -8,3 +8,9 @@
 	path = src/sim/java/trclibsim
 	url = https://github.com/trc492/trclibsim
 	branch = main
+[submodule "src/test/java/trclibtest"]
+	path = src/test/java/trclibtest
+	url = https://github.com/trc492/trclibtest
+[submodule "src/test/java/frclibtest"]
+	path = src/test/java/frclibtest
+	url = https://github.com/trc492/frclibtest
