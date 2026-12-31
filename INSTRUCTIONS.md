@@ -37,7 +37,8 @@ git merge origin/main
 git submodule update --init
 ```
 
-- **Don't create a branch in `trclib`, `frclib` or `trclibsim`**, and never commit a change of these three folders.
+- **Don't create a branch in a submodule** (`trclib`, `frclib`, `trclibsim`, `trclibtest`, `frclibtest`), and never commit
+  a change of these folders.
   `git status` must not list them. If it does, `git submodule update --init --force` puts them back and discards the
   changes in them.
 - Your code gets into `main` only with a pull request that has been reviewed (section 7).
