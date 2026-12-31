@@ -24,15 +24,15 @@ package teamcode.autocommands;
 
 import teamcode.FrcAuto.AutoChoices;
 import teamcode.Robot;
+import trclib.robotcore.TrcCommand;
 import trclib.robotcore.TrcEvent;
-import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcStateMachine;
 import trclib.timer.TrcTimer;
 
 /**
  * This class implements an autonomous strategy.
  */
-public class CmdAuto implements TrcRobot.RobotCommand
+public class CmdAuto extends TrcCommand
 {
     private static final String moduleName = CmdAuto.class.getSimpleName();
 
@@ -49,13 +49,14 @@ public class CmdAuto implements TrcRobot.RobotCommand
     private final TrcStateMachine<State> sm;
 
     /**
-     * Constructor: Create an instance of the object.
+     * Constructor: Creates an instance of the object.
      *
      * @param robot specifies the robot object for providing access to various global objects.
      * @param autoChoices specifies the autoChoices object.
      */
     public CmdAuto(Robot robot, AutoChoices autoChoices)
     {
+        super(moduleName);
         this.robot = robot;
         this.autoChoices = autoChoices;
 
@@ -65,48 +66,38 @@ public class CmdAuto implements TrcRobot.RobotCommand
     }   //CmdAuto
 
     //
-    // Implements the TrcRobot.RobotCommand interface.
+    // Implements TrcCommand abstract methods.
     //
 
     /**
-     * This method starts the RobotCommand. It is called to set the state to start from the beginning. Typically,
-     * you will reset the state machine to the initial state and reset any timers used by the command.
+     * This method is called by start to set up the command to run from the beginning.
      */
     @Override
-    public void start()
+    protected void startCommand()
     {
         sm.start(State.START);
-    }   //start
+    }   //startCommand
 
     /**
-     * This method cancels the command if it is active.
+     * This method is called when the command is completed or canceled to stop it.
+     *
+     * @param completed specifies true if the command completed, false if it was canceled.
      */
     @Override
-    public void cancel()
+    protected void stopCommand(boolean completed)
     {
         timer.cancel();
         sm.stop();
-    }   //cancel
+    }   //stopCommand
 
     /**
-     * This method checks if the current RobotCommand  is running.
-     *
-     * @return true if the command is running, false otherwise.
-     */
-    @Override
-    public boolean isActive()
-    {
-        return sm.isEnabled();
-    }   //isActive
-
-    /**
-     * This method must be called periodically by the caller to drive the command sequence forward.
+     * This method is called periodically on the main robot thread to run the command sequence.
      *
      * @param elapsedTime specifies the elapsed time in seconds since the start of the robot mode.
      * @return true if the command sequence is completed, false otherwise.
      */
     @Override
-    public boolean cmdPeriodic(double elapsedTime)
+    protected boolean runCmdTask(double elapsedTime)
     {
         State state = sm.checkReadyAndGetState();
 
@@ -121,8 +112,7 @@ public class CmdAuto implements TrcRobot.RobotCommand
             switch (state)
             {
                 case START:
-                    // Set robot location according to auto choices.
-                    robot.setRobotStartPosition(autoChoices);
+                    // Robot has set the robot pose already, from vision or from the start position of the choices.
                     // Do delay if necessary.
                     if (autoChoices.startDelay > 0.0)
                     {
@@ -139,7 +129,7 @@ public class CmdAuto implements TrcRobot.RobotCommand
                 case DONE:
                 default:
                     // We are done.
-                    cancel();
+                    sm.stop();
                     break;
             }
             robot.globalTracer.tracePostStateInfo(
@@ -148,6 +138,6 @@ public class CmdAuto implements TrcRobot.RobotCommand
         }
 
         return !sm.isEnabled();
-    }   //cmdPeriodic
+    }   //runCmdTask
 
 }   //class CmdAuto

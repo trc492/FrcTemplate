@@ -48,6 +48,7 @@ public class TaskAuto extends TrcAutoTask<TaskAuto.State>
         {
         }   //TaskParams
 
+        @Override
         public String toString()
         {
             return "()";
@@ -58,7 +59,7 @@ public class TaskAuto extends TrcAutoTask<TaskAuto.State>
     private TaskParams taskParams = null;
 
     /**
-     * Constructor: Create an instance of the object.
+     * Constructor: Creates an instance of the object.
      *
      * @param robot specifies the robot object that contains all the necessary subsystems.
      */
@@ -139,7 +140,7 @@ public class TaskAuto extends TrcAutoTask<TaskAuto.State>
     }   //stopSubsystems
 
     /**
-     * This methods is called periodically to run the auto-assist task.
+     * This method is called periodically to run the auto-assist task.
      *
      * @param owner specifies the owner that acquired the subsystem ownerships.
      * @param state specifies the current state of the task.
@@ -164,5 +165,5 @@ public class TaskAuto extends TrcAutoTask<TaskAuto.State>
                 break;
         }
     }   //runTaskState
- 
+
 }   //class TaskAuto

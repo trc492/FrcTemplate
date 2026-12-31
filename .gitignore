@@ -187,3 +187,6 @@ compile_commands.json
 
 # Eclipse generated file for annotation processors
 .factorypath
+
+# Team folder (trace and data logs) created by the robot code in simulation
+/trc492/
