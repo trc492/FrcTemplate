@@ -1,17 +1,15 @@
 # Architecture
 
-How the code of this robot is built, on WPILib 2027 and SystemCore. It describes what the code does today. The source
+How the code of this robot is built, on WPILib and SystemCore. It describes what the code does today. The source
 is the authority: if this page and the code disagree, trust the code and report it.
 
-Related: `CLAUDE.md` has the coding principles, `PROJECTS.md` what to work on, `INSTRUCTIONS.md` how to set up a PC
-and verify code without a robot.
+Related: `CLAUDE.md` has the coding principles, `README.md` says how to set up the robot code and how to use it.
 
 ## 1. The big picture
 
 | Layer | Contains | Uses |
 | --- | --- | --- |
 | `teamcode` | This season's robot: subsystems, auto, tuned numbers | everything below |
-| Contributed library | New library features in their own package | `trclib`, `frclib`, WPILib |
 | `frclib` | FRC hardware: motor controllers, sensors, cameras, dashboard | `trclib`, WPILib, vendor libraries |
 | `trclib` | Everything that isn't hardware specific, shared with FTC | WPILib |
 
@@ -107,7 +105,7 @@ name as `owner`:
 
 There are two separate jobs:
 - **The planner decides the path:** which points to go through. Today the autos have their waypoints written in the
-  code. A planner that finds a way around obstacles is the next step, see `PROJECTS.md`.
+  code.
 - **The follower drives the robot along the path.** It doesn't care where the path comes from, so there can be several
   planners.
 
@@ -145,7 +143,7 @@ The frame of a path follower. It compiles, and start, timeout, restart and cance
 missing. In real code, every public method also has Javadoc.
 
 ```java
-package mylib;
+package teamcode;
 
 import trclib.drivebase.TrcDriveBase;
 import trclib.pathdrive.TrcPose2d;
@@ -310,10 +308,10 @@ point isn't better.
 ## 10. Simulation
 
 `TrcSimMotor` behaves like a motor with a smart controller, and `TrcSimMechanism` like the flywheel, turret, elevator
-or arm it moves. `INSTRUCTIONS.md` has an example of a unit test.
+or arm it moves. Both can be used in a unit test too.
 `TrcSimMotor` also has the current limits and delays of the TalonFX and SPARK MAX firmware. `FrcSimSparkMax` runs REV's
-simulated firmware instead (`FrcMotorActuator.setRevFirmwareEnabled`). `VendorMotorTest` in `frclibtest` compares them
-with the vendors.
+simulated firmware instead (`FrcMotorActuator.setRevFirmwareEnabled`). `VendorMotorTest` in `frclibtest`
+(a submodule of FrcTemplate) compares them with the vendors.
 
 When the robot program runs in the simulator, `FrcMotorActuator`, `FrcSwerveBase` and `FrcRobotBase` create simulated
 motors, steer encoders and a simulated gyro instead of the real ones. The rest of the robot code is the same.
@@ -322,19 +320,17 @@ motors, steer encoders and a simulated gyro instead of the real ones. The rest o
 - `teamcode/Simulation.java` describes what the motors of this robot move. A motor that isn't listed spins freely.
 - `TrcSimRobotModel` describes the moving parts of a robot model for the 3D view of AdvantageScope: the pivot of each
   part and the motor that moves it. `TrcRobot` publishes them at `/TrcSimulation/Components`.
-- `trclibsim` runs whole autos faster than real time (`-PsimAuto`, see `INSTRUCTIONS.md`). It is a submodule in
-  `src/sim/java`, so it never gets into the robot program. `src/sim/java/sim/SimMain.java` tells it about this robot.
+- `trclibsim` runs whole autos faster than real time, without a window. It is a submodule in `src/sim/java`, so it never
+  gets into the robot program. `src/sim/java/sim/SimMain.java` tells it about this robot. In a terminal:
+  - `.\gradlew run "-PsimAuto=fast"` runs one auto in a few seconds.
+  - `.\gradlew run "-PsimAuto=search"` runs it many times with different timings, to see if it depends on perfect
+    timing.
+  - `.\gradlew run "-PsimAuto=tune"` tunes the Pure Pursuit drive. `build.gradle` describes more options.
+  - If it can't find the right Java or crashes in `msvcp140.dll`, set `JAVA_HOME` to the Java of WPILib first:
+    `$env:JAVA_HOME = "C:\Users\Public\wpilib\<year>\jdk\<version>"`.
 - `TrcSimulator.setHardwareSimulated(false)` at the start of the `Robot` constructor creates the real motor objects
   instead, for a simulation with the vendor libraries.
 - The threads and timers of `trclib` wait in WPILib's simulated time, so the time can be paused and stepped with
-  `SimHooks`, also faster than real time. `INSTRUCTIONS.md` shows how. A thread that doesn't use `TrcPeriodicThread` or
-  `TrcTimer` still runs in real time.
+  `SimHooks.pauseTiming` and `stepTiming`, also faster than real time. Call them on a thread of your own, never on the
+  main robot thread. A thread that doesn't use `TrcPeriodicThread` or `TrcTimer` still runs in real time.
 - There is no camera, no game piece, no wall and no wheel slip yet.
-
-## 11. What is still changing
-
-Don't build on these without asking:
-- Vision: a camera manager shared by all robots is planned. PhotonVision has no release for our WPILib version yet
-  (December 2026).
-- `trclib` as a whole: rarely used features will be removed, and some algorithms, path following included, will be
-  improved. Use the methods that `teamcode` uses today, they are the safest choice.

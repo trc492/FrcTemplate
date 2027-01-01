@@ -86,7 +86,6 @@ public class DefaultProfile
                 ButtonType.B, DriveBase.ButtonAction.ResetFieldForward, DriveBase.ButtonAction.ToggleDriveMode)
             .registerButtonHandler(ButtonType.X, robot::turtle, null)
             .registerButtonAction(ButtonType.X, null, DriveBase.ButtonAction.XMode)
-            .registerButtonAction(ButtonType.Y, null, DriveBase.ButtonAction.ToggleGyroAssist)
             .registerHoldAction(ButtonType.RightBumper, DriveBase.ButtonAction.SetSlowDrive)
             .registerButtonAction(ButtonType.DpadUp, DriveBase.ButtonAction.LockHeadingForward)
             .registerButtonAction(ButtonType.DpadDown, DriveBase.ButtonAction.LockHeadingBackward)

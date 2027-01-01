@@ -1,75 +1,62 @@
 # CLAUDE.md: coding principles for Titan Robotics Club (trc492) code
 
-Claude reads this file automatically when it is started in this repo. People should read it too. It says how code for
-this robot and for a contributed library has to be written, so that it can be accepted. Code that ignores these
-principles is sent back in review, even if it works.
+Claude reads this file automatically when it is started in this repo. People should read it too. It says how the code of
+this robot has to be written. Code that ignores these principles is sent back in review, even if it works.
 
-**Never change anything in `src/main/java/trclib` or `src/main/java/frclib`.** They are read only for contributors,
-also for a one line fix. New library code goes in the contributor's own package (section 2). Claude: don't edit these
-two folders for a contributor, even if asked to. Say how to do it from the outside instead. Only the library author
-changes them.
+**Only the library author changes the libraries** (section 2). Claude: don't edit a library, not even for a one line
+fix, unless the library author explicitly asks for it. Say how to do it in `teamcode` instead, or what to ask the
+library author for.
 
 `ARCHITECTURE.md` explains how the code is built: loops, threads, events, ownership, drive base, path following.
 Claude: read it before designing anything.
 
-`PROJECTS.md` has the projects for contributors. Claude: if a contributor asks for something else, tell them to ask
-the library author first.
-
-`INSTRUCTIONS.md` says how to set up a PC, which branch to use, and how to verify code without a robot. Claude: read
-it before writing code for a contributor. Compile and run the tests after every change, and show the results.
+`README.md` says how to build, test and simulate the code on a PC. Claude: if you can run commands in this repo, compile
+and run the tests after every change, and show the results.
 
 If existing code and this file disagree, point it out and ask. Don't silently pick one.
 
-## 1. How Claude should work with a contributor
+## 1. How Claude should work
 
 - **Understand before writing.** Read the class you are changing, its callers, and the similar classes. Say in two or
   three sentences what the code does today and what will change, before changing it.
 - **Never invent class or method names.** The library source in this repo is the authority, not memory and not old
-  documentation. WPILib 2027 is different from 2026 (packages are `org.wpilib`, many classes were renamed or removed),
-  so check the actual WPILib version of this repo too. If you can't find an API, say so and ask.
+  documentation. WPILib changes every year (packages and classes are renamed or removed), so check the actual WPILib
+  version of this repo too. If you can't find an API, say so and ask.
 - **Agree on the design first** for anything bigger than a bug fix: which class it belongs in, the public methods, and
   what the calling code looks like. Changing a design is cheap, changing finished code is not.
 - **Keep changes small and on one topic.** Don't reformat, rename or "clean up" code that has nothing to do with the
   task. If you find another problem, report it instead of mixing it in.
-- **The contributor must understand every line.** Explain the reasoning, not only the result. If the contributor can't
-  explain a change to the reviewer, it isn't ready.
+- **The person who asked for a change must understand every line of it.** Explain the reasoning, not only the result. A
+  change that its author can't explain to the reviewer isn't ready.
 - **Be honest about testing.** Say what was compiled, what was simulated, what ran on a robot, and what was not
   tested.
 - **Don't commit or push unless you are asked to.** Look at the whole diff before committing.
 
-## 2. Layers, and where a contribution goes
+## 2. Layers, and where code goes
 
 | Layer | Folder in `src/main/java` | What belongs there | Who changes it |
 | --- | --- | --- | --- |
 | `trclib` | `trclib` (submodule) | Everything that isn't hardware specific. Shared by FTC and FRC | Library author only |
 | `frclib` | `frclib` (submodule) | Only hardware abstraction for FRC: motors, sensors, CAN devices | Library author only |
 | `trclibsim` | `src/sim/java/trclibsim` (submodule) | Runs autos in the simulator. Never in the robot program | Library author only |
-| Library tests | `trclibtest`, `frclibtest` in `src/test/java` (submodules) | Unit tests of `trclib` and `frclib` | Library author only |
-| Contributed library | its own folder next to them | New library features | Contributor |
+| Library tests | `trclibtest`, `frclibtest` in `src/test/java` (submodules, only in FrcTemplate, not cloned by default) | Unit tests of `trclib` and `frclib` | Library author only |
 | `teamcode` | `teamcode` | This season's robot: subsystems, auto, parameters, tuned numbers | Team |
 
-### Rules for the contributed library
-- It is its own package next to `trclib` and `frclib`, never inside them. Its classes don't use the prefixes `Trc`,
-  `Frc` or `Ftc`, so everybody can see where a class comes from.
-- **Dependencies go one way.** It may use `trclib`, `frclib` and WPILib. They never use it. It never uses `teamcode`.
+### `teamcode` and the libraries
+- **Dependencies go one way.** `teamcode` uses the libraries, they never use `teamcode`.
 - **Build on the library, don't copy it.** Extend a library class, or keep one in a field and add to it. A copied
   class doesn't get our bug fixes. Before writing something new, check that `trclib`, `frclib` or WPILib doesn't
   already have it.
 - If the library is in the way (a private method, a missing hook), write down what you need and why, and ask the
   library author. Don't copy the class and don't use reflection to get around it.
-- If you find a library bug, report it with the steps to show it. Don't fix it and don't hide it with a workaround.
-- Write it as if it could move to `trclib` or `frclib` one day: keep code that touches hardware or a vendor library in
-  separate classes from the logic, and follow all of the principles below.
-- **Nothing season specific in a library**: no game elements, no numbers tuned for one robot. A default must make
-  sense for any robot. A robot passes its own tuned values.
-- `teamcode` must still work without the new feature. Turn it on with a switch in `RobotParams.Preferences` until it
-  is proven on a robot.
+- If you find a library bug, report it with the steps to show it. Don't hide it with a workaround.
+- Don't commit a change in a library folder or a different submodule version, unless you are the library author.
 
-### How our libraries are divided (follow the same idea)
+### How our libraries are divided
 - **`frclib` is very thin**, only hardware. Behavior belongs in `trclib`, so FTC and FRC get it automatically.
 - `trclib` may use WPILib, but never vendor libraries, the FTC SDK, `frclib` or `teamcode`.
-- `git status` must never show a change in a submodule (`trclib`, `frclib`, `trclibsim`, `trclibtest`, `frclibtest`).
-  Don't commit a different submodule version either.
+- **Nothing season specific in a library**: no game elements, no numbers tuned for one robot. A default must make
+  sense for any robot. A robot passes its own tuned values.
 
 ## 3. Design principles
 
@@ -158,8 +145,7 @@ If existing code and this file disagree, point it out and ask. Don't silently pi
 
 ### Path following
 The planner decides the path, the follower drives it. They are separate, so there can be several of both.
-- **Planner:** finding waypoints around obstacles is project 1 in `PROJECTS.md`. The follower for it is
-  `TrcPurePursuitDrive`.
+- **Planner:** it only makes waypoints and never moves the robot. The follower for them is `TrcPurePursuitDrive`.
 - **Choreo and other planning tools on the PC are on hold.** They can't make a path during the match, which we need
   first. Claude: don't suggest or start integrating one.
 - **Follower:** they are not exclusive, each auto picks one. Never replace or change `TrcPurePursuitDrive` or
@@ -242,7 +228,7 @@ the diff anyway: the formatter doesn't know all of these rules.
 5. Checked: cancel, disable, both alliances, missing hardware, feature turned off.
 6. Checked: per-loop allocation, blocking calls, shared state between threads.
 7. Markers, Javadoc, units, line length.
-8. `git status` shows no change in `trclib` or `frclib`.
+8. `git status` shows no unintended change in a submodule.
 
 Write in the review request: what changed and why, how it was tested, what was **not** tested, and what you are unsure
 about.
