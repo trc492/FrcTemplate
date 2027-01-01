@@ -1,6 +1,6 @@
 {
   "version": 1.0,
-  "grid_size": 64,
+  "grid_size": 128,
   "tabs": [
     {
       "name": "Preferences",
@@ -8,27 +8,14 @@
         "layouts": [],
         "containers": [
           {
-            "title": "CommStatusMonitor",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 128.0,
-            "type": "Toggle Switch",
-            "properties": {
-              "topic": "/SmartDashboard/Preferences/CommStatusMonitor",
-              "period": 0.06,
-              "data_type": "boolean"
-            }
-          },
-          {
             "title": "UpdateDashboard",
-            "x": 192.0,
+            "x": 256.0,
             "y": 0.0,
-            "width": 192.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/Preferences/UpdateDashboard",
+              "topic": "/TrcDashboard/Preferences/UpdateDashboard",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -37,24 +24,37 @@
             "title": "Relocalize",
             "x": 0.0,
             "y": 128.0,
-            "width": 192.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/Vision/Relocalize",
+              "topic": "/TrcDashboard/Vision/Relocalize",
               "period": 0.06,
               "data_type": "boolean"
             }
           },
           {
             "title": "SubsystemZeroCal",
-            "x": 192.0,
+            "x": 256.0,
             "y": 128.0,
-            "width": 192.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/Preferences/SubsystemZeroCal",
+              "topic": "/TrcDashboard/Preferences/SubsystemZeroCal",
+              "period": 0.06,
+              "data_type": "boolean"
+            }
+          },
+          {
+            "title": "UseRumble",
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Toggle Switch",
+            "properties": {
+              "topic": "/TrcDashboard/Preferences/UseRumble",
               "period": 0.06,
               "data_type": "boolean"
             }
@@ -75,7 +75,7 @@
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/FMSInfo/EventName",
+              "topic": "/DriverStation/EventName",
               "period": 0.06,
               "data_type": "string",
               "show_submit_button": false
@@ -89,7 +89,7 @@
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/FMSInfo/GameSpecificMessage",
+              "topic": "/DriverStation/GameData",
               "period": 0.06,
               "data_type": "string",
               "show_submit_button": false
@@ -103,7 +103,7 @@
             "height": 128.0,
             "type": "Boolean Box",
             "properties": {
-              "topic": "/FMSInfo/IsRedAlliance",
+              "topic": "/DriverStation/IsRedAlliance",
               "period": 0.06,
               "data_type": "boolean",
               "true_color": 4294901760,
@@ -120,7 +120,7 @@
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/FMSInfo/MatchNumber",
+              "topic": "/DriverStation/MatchNumber",
               "period": 0.06,
               "data_type": "int",
               "show_submit_button": false
@@ -134,21 +134,7 @@
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/FMSInfo/MatchType",
-              "period": 0.06,
-              "data_type": "int",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "FMSControlData",
-            "x": 384.0,
-            "y": 256.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "topic": "/FMSInfo/FMSControlData",
+              "topic": "/DriverStation/MatchType",
               "period": 0.06,
               "data_type": "int",
               "show_submit_button": false
@@ -162,7 +148,7 @@
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/FMSInfo/StationNumber",
+              "topic": "/DriverStation/StationNumber",
               "period": 0.06,
               "data_type": "int",
               "show_submit_button": false
@@ -179,8 +165,8 @@
             "title": "Dashboard 00-07",
             "x": 0.0,
             "y": 0.0,
-            "width": 704.0,
-            "height": 576.0,
+            "width": 896.0,
+            "height": 640.0,
             "type": "List Layout",
             "properties": {
               "label_position": "TOP"
@@ -194,7 +180,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/00",
+                  "topic": "/TrcDashboard/00",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -208,7 +194,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/01",
+                  "topic": "/TrcDashboard/01",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -222,7 +208,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/02",
+                  "topic": "/TrcDashboard/02",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -236,7 +222,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/03",
+                  "topic": "/TrcDashboard/03",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -250,7 +236,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/04",
+                  "topic": "/TrcDashboard/04",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -264,7 +250,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/05",
+                  "topic": "/TrcDashboard/05",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -278,7 +264,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/06",
+                  "topic": "/TrcDashboard/06",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -292,7 +278,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/07",
+                  "topic": "/TrcDashboard/07",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -302,10 +288,10 @@
           },
           {
             "title": "Dashboard 08-15",
-            "x": 704.0,
+            "x": 896.0,
             "y": 0.0,
-            "width": 704.0,
-            "height": 576.0,
+            "width": 896.0,
+            "height": 640.0,
             "type": "List Layout",
             "properties": {
               "label_position": "TOP"
@@ -319,7 +305,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/08",
+                  "topic": "/TrcDashboard/08",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -333,7 +319,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/09",
+                  "topic": "/TrcDashboard/09",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -347,7 +333,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/10",
+                  "topic": "/TrcDashboard/10",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -361,7 +347,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/11",
+                  "topic": "/TrcDashboard/11",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -375,7 +361,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/12",
+                  "topic": "/TrcDashboard/12",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -389,7 +375,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/13",
+                  "topic": "/TrcDashboard/13",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -403,7 +389,7 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/14",
+                  "topic": "/TrcDashboard/14",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": false
@@ -417,112 +403,9 @@
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/15",
+                  "topic": "/TrcDashboard/15",
                   "period": 0.06,
                   "data_type": "string",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          }
-        ],
-        "containers": []
-      }
-    },
-    {
-      "name": "Tune Shoot Table",
-      "grid_layout": {
-        "layouts": [
-          {
-            "title": "Shooter",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 256.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "ShooterRPM1",
-                "x": 640.0,
-                "y": 192.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Shooter/ShooterRPM1",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "PanPos",
-                "x": 640.0,
-                "y": 256.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Shooter/PanPos",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "TiltPos",
-                "x": 640.0,
-                "y": 256.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Shooter/TiltPos",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              }
-            ]
-          },
-          {
-            "title": "TargetInfo",
-            "x": 192.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 256.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "Alliance",
-                "x": 576.0,
-                "y": 256.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "ComboBox Chooser",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/Alliance",
-                  "period": 0.06,
-                  "sort_options": false
-                }
-              },
-              {
-                "title": "ShootDistance",
-                "x": 576.0,
-                "y": 320.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/ShootDistance",
-                  "period": 0.06,
-                  "data_type": "double",
                   "show_submit_button": false
                 }
               }
@@ -537,11 +420,11 @@
       "grid_layout": {
         "layouts": [
           {
-            "title": "TuneSubsystem",
+            "title": "Tune Subsystem",
             "x": 0.0,
             "y": 0.0,
-            "width": 192.0,
-            "height": 640.0,
+            "width": 256.0,
+            "height": 768.0,
             "type": "List Layout",
             "properties": {
               "label_position": "TOP"
@@ -549,13 +432,13 @@
             "children": [
               {
                 "title": "SubsystemName",
-                "x": 192.0,
-                "y": 704.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemName",
+                  "topic": "/TrcDashboard/Test/SubsystemName",
                   "period": 0.06,
                   "data_type": "string",
                   "show_submit_button": true
@@ -564,12 +447,12 @@
               {
                 "title": "SubsystemKp",
                 "x": 0.0,
-                "y": 128.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemKp",
+                  "topic": "/TrcDashboard/Test/SubsystemKp",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -577,13 +460,13 @@
               },
               {
                 "title": "SubsystemKi",
-                "x": 64.0,
-                "y": 192.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemKi",
+                  "topic": "/TrcDashboard/Test/SubsystemKi",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -591,13 +474,13 @@
               },
               {
                 "title": "SubsystemKd",
-                "x": 64.0,
-                "y": 320.0,
+                "x": 0.0,
+                "y": 640.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemKd",
+                  "topic": "/TrcDashboard/Test/SubsystemKd",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -606,12 +489,12 @@
               {
                 "title": "SubsystemKf",
                 "x": 0.0,
-                "y": 320.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemKf",
+                  "topic": "/TrcDashboard/Test/SubsystemKf",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -620,12 +503,12 @@
               {
                 "title": "SubsystemIZone",
                 "x": 0.0,
-                "y": 384.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemIZone",
+                  "topic": "/TrcDashboard/Test/SubsystemIZone",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -634,12 +517,12 @@
               {
                 "title": "SubsystemTolerance",
                 "x": 0.0,
-                "y": 384.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemTolerance",
+                  "topic": "/TrcDashboard/Test/SubsystemTolerance",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -647,24 +530,38 @@
               },
               {
                 "title": "SubsystemSoftwarePid",
-                "x": 64.0,
-                "y": 448.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Toggle Switch",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemSoftwarePid",
+                  "topic": "/TrcDashboard/Test/SubsystemSoftwarePid",
                   "period": 0.06,
                   "data_type": "boolean"
+                }
+              },
+              {
+                "title": "SubsystemTargetParam",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/TrcDashboard/Test/SubsystemTargetParam",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
                 }
               }
             ]
           },
           {
-            "title": "FeedForward",
-            "x": 192.0,
-            "y": 128.0,
-            "width": 192.0,
+            "title": "Feed Forward",
+            "x": 256.0,
+            "y": 0.0,
+            "width": 256.0,
             "height": 256.0,
             "type": "List Layout",
             "properties": {
@@ -673,13 +570,13 @@
             "children": [
               {
                 "title": "SubsystemKs",
-                "x": 448.0,
-                "y": 640.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemKs",
+                  "topic": "/TrcDashboard/Test/SubsystemKs",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -687,13 +584,13 @@
               },
               {
                 "title": "SubsystemKv",
-                "x": 448.0,
-                "y": 768.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemKv",
+                  "topic": "/TrcDashboard/Test/SubsystemKv",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -701,13 +598,124 @@
               },
               {
                 "title": "SubsystemKa",
-                "x": 192.0,
-                "y": 320.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/SubsystemKa",
+                  "topic": "/TrcDashboard/Test/SubsystemKa",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "SubsystemGravity",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/TrcDashboard/Test/SubsystemGravity",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              }
+            ]
+          },
+          {
+            "title": "Motion Profile",
+            "x": 512.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 768.0,
+            "type": "List Layout",
+            "properties": {
+              "label_position": "TOP"
+            },
+            "children": [
+              {
+                "title": "SubsystemMaxVel",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/TrcDashboard/Test/SubsystemMaxVel",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "SubsystemMaxAccel",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/TrcDashboard/Test/SubsystemMaxAccel",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "SubsystemMaxDecel",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/TrcDashboard/Test/SubsystemMaxDecel",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "SubsystemNegMaxVel",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/TrcDashboard/Test/SubsystemNegMaxVel",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "SubsystemNegMaxAccel",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/TrcDashboard/Test/SubsystemNegMaxAccel",
+                  "period": 0.06,
+                  "data_type": "double",
+                  "show_submit_button": true
+                }
+              },
+              {
+                "title": "SubsystemNegMaxDecel",
+                "x": 0.0,
+                "y": 0.0,
+                "width": 128.0,
+                "height": 128.0,
+                "type": "Text Display",
+                "properties": {
+                  "topic": "/TrcDashboard/Test/SubsystemNegMaxDecel",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -718,78 +726,119 @@
         ],
         "containers": [
           {
-            "title": "SubsystemTuneInput",
-            "x": 192.0,
+            "title": "SubsystemStatus",
+            "x": 256.0,
+            "y": 384.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Toggle Switch",
+            "properties": {
+              "topic": "/TrcDashboard/Preferences/SubsystemStatus",
+              "period": 0.06,
+              "data_type": "boolean"
+            }
+          },
+          {
+            "title": "SubsystemTarget",
+            "x": 768.0,
+            "y": 384.0,
+            "width": 1024.0,
+            "height": 384.0,
+            "type": "Graph",
+            "properties": {
+              "topic": "/TrcDashboard/Test/SubsystemTarget",
+              "period": 0.033,
+              "data_type": "double",
+              "time_displayed": 5.0,
+              "min_value": -180.0,
+              "max_value": 180.0,
+              "color": 4278238420,
+              "line_width": 2.0
+            }
+          },
+          {
+            "title": "SubsystemInput",
+            "x": 768.0,
             "y": 0.0,
-            "width": 192.0,
+            "width": 1024.0,
+            "height": 384.0,
+            "type": "Graph",
+            "properties": {
+              "topic": "/TrcDashboard/Test/SubsystemInput",
+              "period": 0.033,
+              "data_type": "double",
+              "time_displayed": 5.0,
+              "min_value": -180.0,
+              "max_value": 180.0,
+              "color": 4278238420,
+              "line_width": 2.0
+            }
+          },
+          {
+            "title": "SubsystemTarget",
+            "x": 384.0,
+            "y": 256.0,
+            "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/SmartDashboard/Test/SubsystemTuneInput",
+              "topic": "/TrcDashboard/Test/SubsystemTarget",
               "period": 0.06,
               "data_type": "double",
               "show_submit_button": false
             }
           },
           {
-            "title": "SubsystemTuneTarget",
-            "x": 192.0,
-            "y": 384.0,
-            "width": 192.0,
+            "title": "SubsystemInput",
+            "x": 256.0,
+            "y": 256.0,
+            "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/SmartDashboard/Test/SubsystemTuneTarget",
+              "topic": "/TrcDashboard/Test/SubsystemInput",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "AreaLength",
+            "x": 256.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Test/AreaLength",
               "period": 0.06,
               "data_type": "double",
               "show_submit_button": true
             }
           },
           {
-            "title": "SubsystemTuneInput",
+            "title": "AreaWidth",
             "x": 384.0,
-            "y": 0.0,
-            "width": 1024.0,
-            "height": 320.0,
-            "type": "Graph",
-            "properties": {
-              "topic": "/SmartDashboard/Test/SubsystemTuneInput",
-              "period": 0.033,
-              "data_type": "double",
-              "time_displayed": 5.0,
-              "min_value": 15.0,
-              "max_value": 40.0,
-              "color": 4278238420,
-              "line_width": 2.0
-            }
-          },
-          {
-            "title": "SubsystemTuneTarget",
-            "x": 384.0,
-            "y": 320.0,
-            "width": 1024.0,
-            "height": 320.0,
-            "type": "Graph",
-            "properties": {
-              "topic": "/SmartDashboard/Test/SubsystemTuneTarget",
-              "period": 0.033,
-              "data_type": "double",
-              "time_displayed": 5.0,
-              "min_value": 15.0,
-              "max_value": 40.0,
-              "color": 4278238420,
-              "line_width": 2.0
-            }
-          },
-          {
-            "title": "SubsystemGravityPower",
-            "x": 192.0,
             "y": 512.0,
-            "width": 192.0,
+            "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/SmartDashboard/Test/SubsystemGravityPower",
+              "topic": "/TrcDashboard/Test/AreaWidth",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "MinBatteryVoltage",
+            "x": 256.0,
+            "y": 640.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Test/MinBatteryVoltage",
               "period": 0.06,
               "data_type": "double",
               "show_submit_button": true
@@ -801,925 +850,137 @@
     {
       "name": "Subsystems",
       "grid_layout": {
-        "layouts": [
-          {
-            "title": "CRServoArm",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 192.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "Power",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/CrServoArm/Power",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "PosInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/CrServoArm/PosInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "ServoWrist",
-            "x": 0.0,
-            "y": 192.0,
-            "width": 192.0,
-            "height": 128.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "PosInfo",
-                "x": 1216.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/ServoWrist/PosInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "MotorArm",
-            "x": 192.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "PwrInfo",
-                "x": 832.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/MotorArm/PwrInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "PosInfo",
-                "x": 896.0,
-                "y": 512.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/MotorArm/PosInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "LowerLimit",
-                "x": 832.0,
-                "y": 576.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/MotorArm/LowerLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "UpperLimit",
-                "x": 832.0,
-                "y": 576.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/MotorArm/UpperLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              }
-            ]
-          },
-          {
-            "title": "Intake",
-            "x": 768.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "PwrInfo",
-                "x": 512.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Intake/PwrInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "AutoActive",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Intake/AutoActive",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "HasObject",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Intake/HasObject",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "BackSensor",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Intake/BackSensor",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              }
-            ]
-          },
-          {
-            "title": "Shooter",
-            "x": 960.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 192.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "ShooterPwr1Info",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Shooter/ShooterPwr1Info",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "ShooterVel1Info",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Shooter/ShooterVel1Info",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "Latch",
-            "x": 960.0,
-            "y": 192.0,
-            "width": 192.0,
-            "height": 128.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "PosInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Latch/PosInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "Elevator",
-            "x": 384.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "PwrInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Elevator/PwrInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "PosInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Elevator/PosInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "LowerLimit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Elevator/LowerLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "UpperLimit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Elevator/UpperLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              }
-            ]
-          },
-          {
-            "title": "Turret",
-            "x": 576.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "PwfInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Turret/PwfInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "PosInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Turret/PosInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "LowerLimit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/Turret/LowerLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              }
-            ]
-          },
-          {
-            "title": "DiffyServoWrist",
-            "x": 1152.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "TiltPower",
-                "x": 1152.0,
-                "y": 64.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DiffyServoWrist/TiltPower",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "TiltPosition",
-                "x": 1152.0,
-                "y": 128.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DiffyServoWrist/TiltPosition",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "RotatePower",
-                "x": 1152.0,
-                "y": 192.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DiffyServoWrist/RotatePower",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "RotatePosition",
-                "x": 1152.0,
-                "y": 256.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DiffyServoWrist/RotatePosition",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "ServoClaw",
-            "x": 0.0,
-            "y": 320.0,
-            "width": 192.0,
-            "height": 384.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "Pos",
-                "x": 64.0,
-                "y": 384.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/ServoClaw/Pos",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "AutoActive",
-                "x": 0.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/ServoClaw/AutoActive",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "HasObject",
-                "x": 64.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/ServoClaw/HasObject",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "IsClosed",
-                "x": 0.0,
-                "y": 576.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/ServoClaw/IsClosed",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "SensorValue",
-                "x": 64.0,
-                "y": 576.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/ServoClaw/SensorValue",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "TelescopeArm.Telescope",
-            "x": 192.0,
-            "y": 320.0,
-            "width": 192.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "TelescopePwrInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/TelescopeArm/TelescopePwrInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "TelescopePosInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/TelescopeArm/TelescopePosInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "TelescopeLowerLimit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/TelescopeArm/TelescopeLowerLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "TelescopeUpperLimit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/TelescopeArm/TelescopeUpperLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              }
-            ]
-          },
-          {
-            "title": "TelescopeArm.Elbow",
-            "x": 384.0,
-            "y": 320.0,
-            "width": 192.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "ElbowPwrInfo",
-                "x": 384.0,
-                "y": 384.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/TelescopeArm/ElbowPwrInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "ElbowPosInfo",
-                "x": 384.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/TelescopeArm/ElbowPosInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "ElbowLowerLimit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/TelescopeArm/ElbowLowerLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              },
-              {
-                "title": "ElbowUpperLimit",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Boolean Box",
-                "properties": {
-                  "topic": "/SmartDashboard/TelescopeArm/ElbowUpperLimit",
-                  "period": 0.06,
-                  "data_type": "boolean",
-                  "true_color": 4283215696,
-                  "false_color": 4294198070,
-                  "true_icon": "None",
-                  "false_icon": "None"
-                }
-              }
-            ]
-          }
-        ],
+        "layouts": [],
         "containers": []
       }
     },
     {
       "name": "DriveBase",
       "grid_layout": {
-        "layouts": [
-          {
-            "title": "DriveBasePidInfo",
-            "x": 512.0,
-            "y": 128.0,
-            "width": 512.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "DebugPidDrive",
-                "x": 896.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Toggle Switch",
-                "properties": {
-                  "topic": "/SmartDashboard/DriveBase/DebugPidDrive",
-                  "period": 0.06,
-                  "data_type": "boolean"
-                }
-              },
-              {
-                "title": "XPidInfo",
-                "x": 768.0,
-                "y": 128.0,
-                "width": 384.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DriveBase/XPidInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "YPidInfo",
-                "x": 768.0,
-                "y": 256.0,
-                "width": 384.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DriveBase/YPidInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "TurnPidInfo",
-                "x": 768.0,
-                "y": 256.0,
-                "width": 384.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DriveBase/TurnPidInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "EncoderInfo",
-            "x": 0.0,
-            "y": 128.0,
-            "width": 512.0,
-            "height": 320.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "DebugDriveBase",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Toggle Switch",
-                "properties": {
-                  "topic": "/SmartDashboard/DriveBase/DebugDriveBase",
-                  "period": 0.06,
-                  "data_type": "boolean"
-                }
-              },
-              {
-                "title": "DriveEncInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DriveBase/DriveEncInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "SteerFrontInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DriveBase/SteerFrontInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "SteerBackInfo",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/DriveBase/SteerBackInfo",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          }
-        ],
+        "layouts": [],
         "containers": [
           {
-            "title": "ShowStatus",
-            "x": 1024.0,
+            "title": "DebugDriveBase/DriveEnc",
+            "x": 896.0,
             "y": 0.0,
+            "width": 768.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/DriveBase/DriveEnc",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "RobotPose",
+            "x": 128.0,
+            "y": 0.0,
+            "width": 768.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/DriveBase/RobotPose",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "DebugDriveBase/SteerBack",
+            "x": 896.0,
+            "y": 128.0,
+            "width": 768.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/DriveBase/SteerBack",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "DebugDriveBase/SteerFront",
+            "x": 128.0,
+            "y": 128.0,
+            "width": 768.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/DriveBase/SteerFront",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "DebugPidDrive/XPidInfo",
+            "x": 128.0,
+            "y": 256.0,
+            "width": 768.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/DriveBase/XPidInfo",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "DebugPidDrive/YPidInfo",
+            "x": 896.0,
+            "y": 256.0,
+            "width": 768.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/DriveBase/YPidInfo",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "DebugPidDrive/TurnPidInfo",
+            "x": 128.0,
+            "y": 384.0,
+            "width": 768.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/DriveBase/TurnPidInfo",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": false
+            }
+          },
+          {
+            "title": "DebugPidDrive",
+            "x": 0.0,
+            "y": 256.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/DriveBase/ShowStatus",
+              "topic": "/TrcDashboard/Preferences/DebugPidDrive",
               "period": 0.06,
               "data_type": "boolean"
             }
           },
           {
-            "title": "RobotPoseInfo",
+            "title": "DebugDriveBase",
             "x": 0.0,
-            "y": 0.0,
-            "width": 512.0,
+            "y": 128.0,
+            "width": 128.0,
             "height": 128.0,
-            "type": "Text Display",
+            "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/DriveBase/RobotPoseInfo",
+              "topic": "/TrcDashboard/Preferences/DebugDriveBase",
               "period": 0.06,
-              "data_type": "string",
-              "show_submit_button": false
-            }
-          },
-          {
-            "title": "RobotVelInfo",
-            "x": 512.0,
-            "y": 0.0,
-            "width": 512.0,
-            "height": 128.0,
-            "type": "Text Display",
-            "properties": {
-              "topic": "/SmartDashboard/DriveBase/RobotVelInfo",
-              "period": 0.06,
-              "data_type": "string",
-              "show_submit_button": false
+              "data_type": "boolean"
             }
           }
         ]
@@ -1731,83 +992,109 @@
         "layouts": [],
         "containers": [
           {
-            "title": "Relocalize",
-            "x": 128.0,
-            "y": 256.0,
+            "title": "VisionStatus",
+            "x": 1024.0,
+            "y": 512.0,
             "width": 128.0,
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/Vision/Relocalize",
+              "topic": "/TrcDashboard/Preferences/VisionStatus",
               "period": 0.06,
               "data_type": "boolean"
             }
           },
           {
-            "title": "ShowStatus",
-            "x": 0.0,
-            "y": 256.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Toggle Switch",
-            "properties": {
-              "topic": "/SmartDashboard/Vision/ShowStatus",
-              "period": 0.06,
-              "data_type": "boolean"
-            }
-          },
-          {
-            "title": "Cam1Pipeline",
+            "title": "photonvision_Port_1184_Output_MJPEG_Server",
             "x": 0.0,
             "y": 0.0,
-            "width": 256.0,
+            "width": 512.0,
+            "height": 512.0,
+            "type": "Camera Stream",
+            "properties": {
+              "topic": "/CameraPublisher/photonvision_Port_1184_Output_MJPEG_Server",
+              "period": 0.06,
+              "rotation_turns": 0
+            }
+          },
+          {
+            "title": "photonvision_Port_1182_Output_MJPEG_Server",
+            "x": 512.0,
+            "y": 0.0,
+            "width": 512.0,
+            "height": 512.0,
+            "type": "Camera Stream",
+            "properties": {
+              "topic": "/CameraPublisher/photonvision_Port_1182_Output_MJPEG_Server",
+              "period": 0.06,
+              "rotation_turns": 0
+            }
+          },
+          {
+            "title": "Cam1 Pipeline (needs Submit)",
+            "x": 0.0,
+            "y": 512.0,
+            "width": 512.0,
             "height": 128.0,
             "type": "ComboBox Chooser",
             "properties": {
-              "topic": "/SmartDashboard/Vision/Cam1Pipeline",
+              "topic": "/Tunables/Vision/Cam1Pipeline",
               "period": 0.06,
               "sort_options": false
             }
           },
           {
             "title": "Cam1",
-            "x": 256.0,
-            "y": 0.0,
-            "width": 1024.0,
+            "x": 0.0,
+            "y": 640.0,
+            "width": 512.0,
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/SmartDashboard/Vision/Cam1",
+              "topic": "/TrcDashboard/Vision/Cam1",
               "period": 0.06,
               "data_type": "string",
               "show_submit_button": false
+            }
+          },
+          {
+            "title": "Cam2 Pipeline (needs Submit)",
+            "x": 512.0,
+            "y": 512.0,
+            "width": 512.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "topic": "/Tunables/Vision/Cam2Pipeline",
+              "period": 0.06,
+              "sort_options": false
             }
           },
           {
             "title": "Cam2",
-            "x": 256.0,
-            "y": 128.0,
-            "width": 1024.0,
+            "x": 512.0,
+            "y": 640.0,
+            "width": 512.0,
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/SmartDashboard/Vision/Cam2",
+              "topic": "/TrcDashboard/Vision/Cam2",
               "period": 0.06,
               "data_type": "string",
               "show_submit_button": false
             }
           },
           {
-            "title": "Cam2Pipeline",
-            "x": 0.0,
-            "y": 128.0,
+            "title": "Submit choices",
+            "x": 1024.0,
+            "y": 640.0,
             "width": 256.0,
             "height": 128.0,
-            "type": "ComboBox Chooser",
+            "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/Vision/Cam2Pipeline",
+              "topic": "/TrcDashboard/Auto/ChoicesSubmit",
               "period": 0.06,
-              "sort_options": false
+              "data_type": "boolean"
             }
           }
         ]
@@ -1816,209 +1103,217 @@
     {
       "name": "Autonomous",
       "grid_layout": {
-        "layouts": [
-          {
-            "title": "DriveOptions",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 448.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "XDriveTarget",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/XDriveTarget",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "YDriveTarget",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/YDriveTarget",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "TurnTarget",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/TurnTarget",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "DrivePower",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/DrivePower",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "DriveTime",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/DriveTime",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "PathFile",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/PathFile",
-                  "period": 0.06,
-                  "data_type": "string",
-                  "show_submit_button": true
-                }
-              }
-            ]
-          },
-          {
-            "title": "AutoChoices",
-            "x": 192.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 448.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "Alliance",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "ComboBox Chooser",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/Alliance",
-                  "period": 0.06,
-                  "sort_options": false
-                }
-              },
-              {
-                "title": "StartPos",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "ComboBox Chooser",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/StartPos",
-                  "period": 0.06,
-                  "sort_options": false
-                }
-              },
-              {
-                "title": "Strategy",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "ComboBox Chooser",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/Strategy",
-                  "period": 0.06,
-                  "sort_options": false
-                }
-              },
-              {
-                "title": "StartDelay",
-                "x": 0.0,
-                "y": 0.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Auto/StartDelay",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              }
-            ]
-          }
-        ],
+        "layouts": [],
         "containers": [
           {
-            "title": "ChoiceRefresh",
-            "x": 0.0,
-            "y": 448.0,
-            "width": 128.0,
+            "title": "Submit choices",
+            "x": 256.0,
+            "y": 128.0,
+            "width": 256.0,
             "height": 128.0,
-            "type": "Toggle Button",
+            "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/Auto/ChoicesRefresh",
+              "topic": "/TrcDashboard/Auto/ChoicesSubmit",
               "period": 0.06,
               "data_type": "boolean"
             }
           },
           {
-            "title": "ScorePreload",
+            "title": "Alliance",
+            "x": 256.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "topic": "/Tunables/Auto/Alliance",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "title": "StartPos",
+            "x": 640.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "topic": "/Tunables/Auto/StartPos",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Strategy",
             "x": 384.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "topic": "/Tunables/Auto/Strategy",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "title": "DrivePower",
+            "x": 0.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Auto/DrivePower",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "DriveTime",
+            "x": 0.0,
+            "y": 512.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Auto/DriveTime",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "StartDelay",
+            "x": 128.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Auto/StartDelay",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "PathFile",
+            "x": 0.0,
+            "y": 640.0,
+            "width": 256.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Auto/PathFile",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "TurnAngle",
+            "x": 0.0,
+            "y": 256.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Auto/TurnAngle",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "XDriveDistance",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Auto/XDriveDistance",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "YDriveDistance",
+            "x": 0.0,
             "y": 128.0,
             "width": 128.0,
             "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Auto/YDriveDistance",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "TurnPower",
+            "x": 128.0,
+            "y": 384.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/Auto/TurnPower",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "Gamepad Profiles",
+      "grid_layout": {
+        "layouts": [],
+        "containers": [
+          {
+            "title": "Submit choices",
+            "x": 768.0,
+            "y": 0.0,
+            "width": 256.0,
+            "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/Auto/ScorePreload",
+              "topic": "/TrcDashboard/Auto/ChoicesSubmit",
               "period": 0.06,
               "data_type": "boolean"
             }
           },
           {
-            "title": "UseVision",
+            "title": "Selected Driver (needs Submit)",
+            "x": 0.0,
+            "y": 0.0,
+            "width": 384.0,
+            "height": 128.0,
+            "type": "ComboBox Chooser",
+            "properties": {
+              "topic": "/Tunables/TeleOp/DriverProfile",
+              "period": 0.06,
+              "sort_options": false
+            }
+          },
+          {
+            "title": "Selected Operator (needs Submit)",
             "x": 384.0,
             "y": 0.0,
-            "width": 128.0,
+            "width": 384.0,
             "height": 128.0,
-            "type": "Toggle Switch",
+            "type": "ComboBox Chooser",
             "properties": {
-              "topic": "/SmartDashboard/Auto/UseVision",
+              "topic": "/Tunables/TeleOp/OperatorProfile",
               "period": 0.06,
-              "data_type": "boolean"
+              "sort_options": false
             }
           }
         ]
@@ -2027,168 +1322,89 @@
     {
       "name": "TeleOp",
       "grid_layout": {
-        "layouts": [
-          {
-            "title": "DriveMode",
-            "x": 0.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 128.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "DriveMode",
-                "x": 640.0,
-                "y": 64.0,
-                "width": 192.0,
-                "height": 128.0,
-                "type": "ComboBox Chooser",
-                "properties": {
-                  "topic": "/SmartDashboard/TeleOp/DriveMode",
-                  "period": 0.06,
-                  "sort_options": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "DriveScale",
-            "x": 0.0,
-            "y": 128.0,
-            "width": 192.0,
-            "height": 192.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "NormalScale",
-                "x": 1088.0,
-                "y": 192.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/TeleOp/DriveNormalScale",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "SlowScale",
-                "x": 1088.0,
-                "y": 256.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/TeleOp/DriveSlowScale",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              }
-            ]
-          },
-          {
-            "title": "TurnScale",
-            "x": 192.0,
-            "y": 128.0,
-            "width": 192.0,
-            "height": 192.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "NormalScale",
-                "x": 768.0,
-                "y": 128.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/TeleOp/TurnNormalScale",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "SlowScale",
-                "x": 768.0,
-                "y": 128.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/TeleOp/TurnSlowScale",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              }
-            ]
-          }
-        ],
+        "layouts": [],
         "containers": [
           {
-            "title": "DriveOrientation",
-            "x": 192.0,
-            "y": 0.0,
-            "width": 192.0,
-            "height": 128.0,
-            "type": "ComboBox Chooser",
-            "properties": {
-              "topic": "/SmartDashboard/TeleOp/DriveOrientation",
-              "period": 0.06,
-              "sort_options": false
-            }
-          },
-          {
-            "title": "UseRumble",
-            "x": 384.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 128.0,
-            "type": "Toggle Switch",
-            "properties": {
-              "topic": "/SmartDashboard/TeleOp/UseRumble",
-              "period": 0.06,
-              "data_type": "boolean"
-            }
-          },
-          {
-            "title": "DrivePwrInfo",
+            "title": "DriveNormalScale",
             "x": 0.0,
-            "y": 320.0,
-            "width": 384.0,
+            "y": 128.0,
+            "width": 128.0,
             "height": 128.0,
             "type": "Text Display",
             "properties": {
-              "topic": "/SmartDashboard/TeleOp/DrivePwrInfo",
+              "topic": "/TrcDashboard/TeleOp/DriveNormalScale",
               "period": 0.06,
-              "data_type": "string",
-              "show_submit_button": false
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "DriveSlowScale",
+            "x": 128.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/TeleOp/DriveSlowScale",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "TurnNormalScale",
+            "x": 256.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/TeleOp/TurnNormalScale",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
+            }
+          },
+          {
+            "title": "TurnSlowScale",
+            "x": 384.0,
+            "y": 128.0,
+            "width": 128.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/TeleOp/TurnSlowScale",
+              "period": 0.06,
+              "data_type": "double",
+              "show_submit_button": true
             }
           },
           {
             "title": "ShowDrivePower",
-            "x": 384.0,
-            "y": 320.0,
-            "width": 128.0,
+            "x": 0.0,
+            "y": 256.0,
+            "width": 256.0,
             "height": 128.0,
             "type": "Toggle Switch",
             "properties": {
-              "topic": "/SmartDashboard/TeleOp/ShowDrivePower",
+              "topic": "/TrcDashboard/TeleOp/ShowDrivePower",
               "period": 0.06,
               "data_type": "boolean"
+            }
+          },
+          {
+            "title": "DrivePower",
+            "x": 0.0,
+            "y": 384.0,
+            "width": 512.0,
+            "height": 128.0,
+            "type": "Text Display",
+            "properties": {
+              "topic": "/TrcDashboard/TeleOp/DrivePower",
+              "period": 0.06,
+              "data_type": "string",
+              "show_submit_button": false
             }
           }
         ]
@@ -2199,231 +1415,11 @@
       "grid_layout": {
         "layouts": [
           {
-            "title": "Velocity",
-            "x": 384.0,
-            "y": 256.0,
-            "width": 128.0,
-            "height": 256.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "RobotVelocity",
-                "x": 512.0,
-                "y": 512.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/RobotVelocity",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "TargetVelocity",
-                "x": 512.0,
-                "y": 640.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/TargetVelocity",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "Position",
-            "x": 384.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 256.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "RobotPosition",
-                "x": 384.0,
-                "y": 512.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/RobotPosition",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              },
-              {
-                "title": "TargetPosition",
-                "x": 384.0,
-                "y": 640.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/TargetPosition",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": false
-                }
-              }
-            ]
-          },
-          {
-            "title": "MotionProfile",
-            "x": 256.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 256.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "MaxVelocity",
-                "x": 1152.0,
-                "y": 320.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/MaxVelocity",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "MaxAcceleration",
-                "x": 1152.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/MaxAcceleration",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "MaxDeceleration",
-                "x": 1152.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/MaxDeceleration",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              }
-            ]
-          },
-          {
-            "title": "DrivePID",
-            "x": 128.0,
-            "y": 0.0,
-            "width": 128.0,
-            "height": 448.0,
-            "type": "List Layout",
-            "properties": {
-              "label_position": "TOP"
-            },
-            "children": [
-              {
-                "title": "TuneKp",
-                "x": 1408.0,
-                "y": 320.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/TuneKp",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "TuneKi",
-                "x": 1408.0,
-                "y": 384.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/TuneKi",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "TuneKd",
-                "x": 1408.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/TuneKd",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "TuneKf",
-                "x": 1408.0,
-                "y": 448.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/TuneKf",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              },
-              {
-                "title": "TuneIZone",
-                "x": 1408.0,
-                "y": 576.0,
-                "width": 128.0,
-                "height": 128.0,
-                "type": "Text Display",
-                "properties": {
-                  "topic": "/SmartDashboard/Test/TuneIZone",
-                  "period": 0.06,
-                  "data_type": "double",
-                  "show_submit_button": true
-                }
-              }
-            ]
-          },
-          {
-            "title": "DriveConfig",
+            "title": "DriveParams",
             "x": 0.0,
-            "y": 0.0,
+            "y": 128.0,
             "width": 128.0,
-            "height": 448.0,
+            "height": 512.0,
             "type": "List Layout",
             "properties": {
               "label_position": "TOP"
@@ -2431,13 +1427,13 @@
             "children": [
               {
                 "title": "XTarget",
-                "x": 1216.0,
-                "y": 320.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/XTarget",
+                  "topic": "/TrcDashboard/Test/XTarget",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2445,13 +1441,13 @@
               },
               {
                 "title": "YTarget",
-                "x": 1216.0,
-                "y": 384.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/YTarget",
+                  "topic": "/TrcDashboard/Test/YTarget",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2459,13 +1455,13 @@
               },
               {
                 "title": "TurnTarget",
-                "x": 1216.0,
-                "y": 448.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/TurnTarget",
+                  "topic": "/TrcDashboard/Test/TurnTarget",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2473,13 +1469,13 @@
               },
               {
                 "title": "DrivePower",
-                "x": 1216.0,
-                "y": 512.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/DrivePower",
+                  "topic": "/TrcDashboard/Test/DrivePower",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2487,13 +1483,13 @@
               },
               {
                 "title": "TurnPower",
-                "x": 1216.0,
-                "y": 512.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/TurnPower",
+                  "topic": "/TrcDashboard/Test/TurnPower",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2501,13 +1497,13 @@
               },
               {
                 "title": "DriveTime",
-                "x": 1216.0,
-                "y": 576.0,
+                "x": 0.0,
+                "y": 0.0,
                 "width": 128.0,
                 "height": 128.0,
                 "type": "Text Display",
                 "properties": {
-                  "topic": "/SmartDashboard/Test/DriveTime",
+                  "topic": "/TrcDashboard/Test/DriveTime",
                   "period": 0.06,
                   "data_type": "double",
                   "show_submit_button": true
@@ -2518,48 +1514,16 @@
         ],
         "containers": [
           {
-            "title": "TestMode",
+            "title": "Tests",
             "x": 0.0,
-            "y": 448.0,
-            "width": 256.0,
+            "y": 0.0,
+            "width": 512.0,
             "height": 128.0,
             "type": "ComboBox Chooser",
             "properties": {
-              "topic": "/SmartDashboard/Test/Tests",
+              "topic": "/Tunables/Test/Tests",
               "period": 0.06,
               "sort_options": false
-            }
-          },
-          {
-            "title": "RobotPosition",
-            "x": 512.0,
-            "y": 0.0,
-            "width": 896.0,
-            "height": 256.0,
-            "type": "Graph",
-            "properties": {
-              "topic": "/SmartDashboard/Test/RobotPosition",
-              "period": 0.033,
-              "data_type": "double",
-              "time_displayed": 5.0,
-              "color": 4278238420,
-              "line_width": 2.0
-            }
-          },
-          {
-            "title": "RobotVelocity",
-            "x": 512.0,
-            "y": 256.0,
-            "width": 896.0,
-            "height": 256.0,
-            "type": "Graph",
-            "properties": {
-              "topic": "/SmartDashboard/Test/RobotVelocity",
-              "period": 0.033,
-              "data_type": "double",
-              "time_displayed": 5.0,
-              "color": 4278238420,
-              "line_width": 2.0
             }
           }
         ]
