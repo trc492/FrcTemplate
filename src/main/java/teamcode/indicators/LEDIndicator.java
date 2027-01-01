@@ -86,11 +86,9 @@ public class LEDIndicator
     private final FrcAddressableLED[] leds;
 
     /**
-     * Constructor: Create an instance of the object.
+     * Constructor: Creates an instance of the object.
      *
-     * @param name specifies the LED instance name.
-     * @param channel specifies the PWM channel of the LED.
-     * @param numLEDs specifies the number of LED pixels.
+     * @param ledInfos specifies the LED strips. The first one shows the status of the robot.
      */
     public LEDIndicator(LEDInfo[] ledInfos)
     {
@@ -130,7 +128,8 @@ public class LEDIndicator
     /**
      * This method sets the statusLED pattern ON or OFF.
      *
-     * @param patternName specifies the name of the LED pattern to turn on.
+     * @param patternName specifies the name of the LED pattern to turn on or off.
+     * @param on specifies true to turn on the pattern, false to turn it off.
      */
     public void setStatusPatternState(String patternName, boolean on)
     {
@@ -183,7 +182,7 @@ public class LEDIndicator
      * @param detectedObj specifies the detected object, valid if pipelineType is not null.
      */
     public void setPhotonDetectedObject(
-        Vision.PipelineType pipelineType, FrcPhotonVision.DetectedObject detectedObj)
+        Vision.PipelineType pipelineType, FrcPhotonVision.TargetInfo detectedObj)
     {
         if (pipelineType == null || detectedObj == null)
         {

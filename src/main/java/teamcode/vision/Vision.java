@@ -22,67 +22,62 @@
 
 package teamcode.vision;
 
+import org.photonvision.targeting.PhotonTrackedTarget;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.util.UnitConversions;
+
 import java.util.Comparator;
 
-import org.photonvision.targeting.PhotonTrackedTarget;
-
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.util.Units;
 import frclib.driverio.FrcChoiceMenu;
 import frclib.driverio.FrcDashboard;
-import frclib.robotcore.FrcField;
 import frclib.vision.FrcPhotonVision;
-import frclib.vision.FrcPhotonVision.DetectedObject;
+import frclib.vision.FrcPhotonVision.TargetInfo;
+import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
-import trclib.pathdrive.TrcPose2D;
+import trclib.pathdrive.TrcPose2d;
 import trclib.robotcore.TrcDbgTrace;
+import trclib.robotcore.TrcField;
 import trclib.vision.TrcVision;
-import trclib.vision.TrcVision.CameraInfo;
 
 /**
- * This class is a thin wrapper extending FrcPhotonVision that provides additional game specific functionalities.
+ * This class creates the cameras of the robot and finds the game's objects with them. Each camera runs one PhotonVision
+ * pipeline at a time, selected on the dashboard.
  */
 public class Vision
 {
     private static final String moduleName = Vision.class.getSimpleName();
 
-    private static final String DBKEY_PREFIX            = moduleName + "/";
-    private static final String DBKEY_CAM1_PIPELINE     = DBKEY_PREFIX + "Cam1Pipeline";    //Choices
-    private static final String DBKEY_CAM2_PIPELINE     = DBKEY_PREFIX + "Cam2Pipeline";    //Choices
-    public static final String DBKEY_RELOCALIZE         = DBKEY_PREFIX + "Relocalize";      //Boolean
-    private static final String DBKEY_SHOW_STATUS       = DBKEY_PREFIX + "ShowStatus";      //Boolean
-    private static final String DBKEY_CAM1              = DBKEY_PREFIX + "Cam1";            //String
-    private static final String DBKEY_CAM2              = DBKEY_PREFIX + "Cam2";            //String
-
-    // Microsoft HD-3000 info.
+    // Where a camera is on the robot (see TrcVision.CameraInfo.setCameraPose): X is forward, Y is left and Z is up in
+    // inches from the robot center on the ground, then roll, pitch (positive down) and yaw (positive to the left) in
+    // degrees.
+    // Microsoft HD-3000 info, for testing vision without a robot.
     public static final TrcVision.CameraInfo hd3000CamInfo = new TrcVision.CameraInfo()
         .setCameraInfo("HD-3000", 1280, 720)
         .setCameraPose(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
-    // Camera 1 info.
+    // Camera 1 info: looks forward and up.
     public static final TrcVision.CameraInfo cam1Info = new TrcVision.CameraInfo()
         .setCameraInfo("Cam1OV9782", 1280, 800)
-        .setCameraPose(-0.25, 5.75, 7.0, 0.0, 21.8346, 0.0);
-    // Camera 2 info.
+        .setCameraPose(5.75, 0.25, 7.0, 0.0, -21.8346, 0.0);
+    // Camera 2 info: looks backward and up.
     public static final TrcVision.CameraInfo cam2Info = new TrcVision.CameraInfo()
         .setCameraInfo("Cam2OV9782", 1280, 800)
-        .setCameraPose(0.0, -1.563, 41.374, 180.0, 9.1241, 0.0);
+        .setCameraPose(-1.563, 0.0, 41.374, 0.0, -9.1241, 180.0);
 
+    /**
+     * This enum specifies the PhotonVision pipelines. The value is the index of the pipeline in PhotonVision.
+     */
     public enum PipelineType
     {
         AprilTag(0),
         RedBlob(1),
         BlueBlob(2);
 
-        public int pipelineIndex;
-
+        public final int pipelineIndex;
         PipelineType(int value)
         {
             pipelineIndex = value;
-        }
+        }   //PipelineType
     }   //enum PipelineType
 
     private final TrcDbgTrace tracer;
@@ -91,13 +86,14 @@ public class Vision
     private final FrcChoiceMenu<PipelineType> cam1PipelineMenu;
     private final FrcChoiceMenu<PipelineType> cam2PipelineMenu;
 
+    // Null if the robot doesn't have the camera.
     public final FrcPhotonVision cam1Vision;
     public final FrcPhotonVision cam2Vision;
-    private PipelineType cam1Pipeline;
-    private PipelineType cam2Pipeline;
+    private PipelineType cam1Pipeline = null;
+    private PipelineType cam2Pipeline = null;
 
     /**
-     * Constructor: Create an instance of the object.
+     * Constructor: Creates an instance of the object.
      *
      * @param robot specifies the robot object for accessing hardware.
      */
@@ -107,54 +103,64 @@ public class Vision
         this.dashboard = FrcDashboard.getInstance();
         this.robot = robot;
 
-        cam1PipelineMenu = new FrcChoiceMenu<>(DBKEY_CAM1_PIPELINE);
-        cam1PipelineMenu.addChoice(PipelineType.AprilTag.name(), PipelineType.AprilTag, true, false);
-        cam1PipelineMenu.addChoice(PipelineType.RedBlob.name(), PipelineType.RedBlob);
-        cam1PipelineMenu.addChoice(PipelineType.BlueBlob.name(), PipelineType.BlueBlob, false, true);
+        cam1PipelineMenu = createPipelineMenu(Dashboard.DBKEY_VISION_CAM1_PIPELINE);
+        cam2PipelineMenu = createPipelineMenu(Dashboard.DBKEY_VISION_CAM2_PIPELINE);
+        cam1Vision = createCamera(0);
+        cam2Vision = createCamera(1);
+        fetchPipelines();
 
-        cam2PipelineMenu = new FrcChoiceMenu<>(DBKEY_CAM2_PIPELINE);
-        cam2PipelineMenu.addChoice(PipelineType.AprilTag.name(), PipelineType.AprilTag, true, false);
-        cam2PipelineMenu.addChoice(PipelineType.RedBlob.name(), PipelineType.RedBlob);
-        cam2PipelineMenu.addChoice(PipelineType.BlueBlob.name(), PipelineType.BlueBlob, false, true);
-
-        dashboard.refreshKey(DBKEY_RELOCALIZE, RobotParams.Preferences.visionRelocalizeEnabled);
-        dashboard.refreshKey(DBKEY_SHOW_STATUS, false);
-        dashboard.refreshKey(DBKEY_CAM1, "");
-        dashboard.refreshKey(DBKEY_CAM2, "");
-
-        if (robot.robotInfo.camInfos.length > 0 && robot.robotInfo.camInfos[0] != null)
-        {
-            tracer.traceInfo(
-                moduleName, "Creating cam1Vision for camera %s.", robot.robotInfo.camInfos[0].camName);
-            cam1Vision = new FrcPhotonVision(
-                robot.robotInfo.camInfos[0], this::getAprilTagGroundOffset, this::getRobotToCamera1);
-            setCam1Pipeline();
-            robot.globalTracer.traceInfo(moduleName, "Setting Cam1 pipeline to " + cam1Pipeline);
-        }
-        else
-        {
-            cam1Vision = null;
-        }
-
-        if (robot.robotInfo.camInfos.length > 1 && robot.robotInfo.camInfos[1] != null)
-        {
-            tracer.traceInfo(
-                moduleName, "Creating cam2Vision for camera %s.", robot.robotInfo.camInfos[1].camName);
-            cam2Vision = new FrcPhotonVision(
-                robot.robotInfo.camInfos[1], this::getAprilTagGroundOffset, this::getRobotToCamera2);
-            setCam2Pipeline();
-            robot.globalTracer.traceInfo(moduleName, "Setting Cam2 pipeline to " + cam2Pipeline);
-        }
-        else
-        {
-            cam2Vision = null;
-        }
-
-        FrcDashboard.getInstance().addStatusUpdate(moduleName, this::updateStatus);
+        dashboard.addStatusUpdate(moduleName, this::updateStatus);
     }   //Vision
 
     /**
-     * This method sets camera 1 to the specified pipeline type.
+     * This method creates the dashboard menu that selects the pipeline of a camera.
+     *
+     * @param menuKey specifies the dashboard key of the menu.
+     * @return created menu.
+     */
+    private FrcChoiceMenu<PipelineType> createPipelineMenu(String menuKey)
+    {
+        FrcChoiceMenu<PipelineType> menu = new FrcChoiceMenu<>(menuKey);
+
+        menu.addChoice(PipelineType.AprilTag.name(), PipelineType.AprilTag, true, false);
+        menu.addChoice(PipelineType.RedBlob.name(), PipelineType.RedBlob);
+        menu.addChoice(PipelineType.BlueBlob.name(), PipelineType.BlueBlob, false, true);
+
+        return menu;
+    }   //createPipelineMenu
+
+    /**
+     * This method creates a camera of the robot info.
+     *
+     * @param index specifies the index of the camera in the robot info.
+     * @return created camera, null if the robot doesn't have it.
+     */
+    private FrcPhotonVision createCamera(int index)
+    {
+        TrcVision.CameraInfo[] camInfos = robot.robotInfo.camInfos;
+        FrcPhotonVision camera = null;
+
+        if (index < camInfos.length && camInfos[index] != null)
+        {
+            tracer.traceInfo(moduleName, "Creating camera %d (%s).", index + 1, camInfos[index].camName);
+            // The camera is fixed on the robot, so its position comes from the camera info.
+            camera = new FrcPhotonVision(camInfos[index], this::getTargetGroundOffset, null);
+        }
+
+        return camera;
+    }   //createCamera
+
+    /**
+     * This method sets the pipelines of both cameras to the ones selected on the dashboard.
+     */
+    public void fetchPipelines()
+    {
+        setCam1Pipeline(cam1PipelineMenu.getCurrentChoiceObject());
+        setCam2Pipeline(cam2PipelineMenu.getCurrentChoiceObject());
+    }   //fetchPipelines
+
+    /**
+     * This method sets the pipeline of camera 1. It does nothing if there is no such camera.
      *
      * @param pipelineType specifies the pipeline to activate in PhotonVision.
      */
@@ -164,21 +170,12 @@ public class Vision
         {
             cam1Pipeline = pipelineType;
             cam1Vision.setPipelineIndex(pipelineType.pipelineIndex);
+            tracer.traceInfo(moduleName, "Camera 1 pipeline=" + pipelineType);
         }
     }   //setCam1Pipeline
 
     /**
-     * This method sets camera 1 to the specified pipeline type from the Dashboard.
-     *
-     * @param pipelineType specifies the pipeline to activate in PhotonVision.
-     */
-    public void setCam1Pipeline()
-    {
-        setCam1Pipeline(cam1PipelineMenu.getCurrentChoiceObject());
-    }   //setCam1Pipeline
-
-    /**
-     * This method sets camera 2 to the specified pipeline type.
+     * This method sets the pipeline of camera 2. It does nothing if there is no such camera.
      *
      * @param pipelineType specifies the pipeline to activate in PhotonVision.
      */
@@ -188,178 +185,131 @@ public class Vision
         {
             cam2Pipeline = pipelineType;
             cam2Vision.setPipelineIndex(pipelineType.pipelineIndex);
+            tracer.traceInfo(moduleName, "Camera 2 pipeline=" + pipelineType);
         }
     }   //setCam2Pipeline
 
     /**
-     * This method sets camera 2 to the specified pipeline type from the Dashboard.
+     * This method returns the pipeline of camera 1.
      *
-     * @param pipelineType specifies the pipeline to activate in PhotonVision.
-     */
-    public void setCam2Pipeline()
-    {
-        setCam2Pipeline(cam2PipelineMenu.getCurrentChoiceObject());
-    }   //setCam2Pipeline
-
-    /**
-     * This method returns the active camera 1 pipeline.
-     *
-     * @return active pipeline.
+     * @return active pipeline, null if there is no such camera.
      */
     public PipelineType getCam1Pipeline()
     {
-        cam1Pipeline = cam1Vision != null? PipelineType.values()[cam1Vision.getPipelineIndex()]: null;
         return cam1Pipeline;
     }   //getCam1Pipeline
 
     /**
-     * This method returns the active camera 2 pipeline.
+     * This method returns the pipeline of camera 2.
      *
-     * @return active pipeline.
+     * @return active pipeline, null if there is no such camera.
      */
     public PipelineType getCam2Pipeline()
     {
-        cam2Pipeline = cam2Vision != null? PipelineType.values()[cam2Vision.getPipelineIndex()]: null;
         return cam2Pipeline;
     }   //getCam2Pipeline
 
     /**
-     * This method returns the camera position relative to robot center.
+     * This method returns the height of the detected target above the ground.
      *
-     * @return robot to camera transform.
+     * @param object specifies the detected object.
+     * @return target ground offset in inches, 0 for an object on the ground.
      */
-    private Transform3d getRobotToCamera(CameraInfo camInfo)
+    private double getTargetGroundOffset(Object object)
     {
-        if (camInfo != null)
+        // It is null if the target isn't an AprilTag or the field doesn't have this tag.
+        Pose3d aprilTagPose = TrcField.getAprilTagFieldPose3d(((PhotonTrackedTarget) object).getFiducialId());
+
+        return aprilTagPose != null? UnitConversions.metersToInches(aprilTagPose.getZ()): 0.0;
+    }   //getTargetGroundOffset
+
+    /**
+     * This method returns the best AprilTag detected by the cameras that are looking for AprilTags.
+     *
+     * @param comparator specifies the comparator for sorting the detected AprilTags, null to pick the closest one.
+     * @param aprilTagIds specifies the AprilTag IDs to look for, none to detect any AprilTag.
+     * @return best detected AprilTag, null if none.
+     */
+    public TargetInfo getBestDetectedAprilTag(Comparator<? super TargetInfo> comparator, int... aprilTagIds)
+    {
+        Comparator<? super TargetInfo> order =
+            comparator != null? comparator: Comparator.comparingDouble(TargetInfo::getTargetDistance);
+        TargetInfo aprilTag1 = cam1Pipeline == PipelineType.AprilTag?
+            cam1Vision.getBestDetectedAprilTag(order, aprilTagIds): null;
+        TargetInfo aprilTag2 = cam2Pipeline == PipelineType.AprilTag?
+            cam2Vision.getBestDetectedAprilTag(order, aprilTagIds): null;
+        TargetInfo aprilTag = getBest(order, aprilTag1, aprilTag2);
+
+        if (robot.ledIndicator != null)
         {
-            return new Transform3d(
-                new Translation3d(Units.inchesToMeters(camInfo.camPose.y),
-                                  -Units.inchesToMeters(camInfo.camPose.x),
-                                  Units.inchesToMeters(camInfo.camPose.z)),
-                new Rotation3d(Units.degreesToRadians(camInfo.camPose.roll),
-                               -Units.degreesToRadians(camInfo.camPose.pitch),
-                               -Units.degreesToRadians(camInfo.camPose.yaw)));
+            robot.ledIndicator.setPhotonDetectedObject(PipelineType.AprilTag, aprilTag);
         }
 
-        return null;
-    }   //getRobotToCamera
-
-    /**
-     * This method returns camera 1 position relative to robot center.
-     *
-     * @return robot to camera transform.
-     */
-    private Transform3d getRobotToCamera1()
-    {
-        return getRobotToCamera(cam1Info);
-    }   //getRobotToCamera1
-
-    /**
-     * This method returns camera 2 position relative to robot center.
-     *
-     * @return robot to camera transform.
-     */
-    private Transform3d getRobotToCamera2()
-    {
-        return getRobotToCamera(cam2Info);
-    }   //getRobotToCamera2
-
-    /**
-     * This method returns the ground offset of the detected AprilTag.
-     *
-     * @param object specifes the detected object.
-     * @return target ground offset.
-     */
-    private double getAprilTagGroundOffset(Object object)
-    {
-        double aprilTagGroundOffset = 0.0;
-        Pose3d aprilTagPose = FrcField.getAprilTagFieldPose3d(((PhotonTrackedTarget) object).getFiducialId());
-        // Even though PhotonVision said detected target, FieldLayout may not give us AprilTagPose.
-        // Check it before access the AprilTag pose.
-        if (aprilTagPose != null)
-        {
-            aprilTagGroundOffset = aprilTagPose.getZ();
-        }
-
-        return aprilTagGroundOffset;
-    }   //getAprilTagGroundOffset
-
-    /**
-     * This method returns the best detected object.
-     *
-     * @param comparator specifies comparator for sorting the detected AprilTags, can be null if not provided.
-     * @param aprilTagIds specifies the AprilTag IDs to look for, can be null if detecting any AprilTags.
-     * @return best detected AprilTag.
-     */
-    public DetectedObject getBestDetectedAprilTag(
-        Comparator<? super PhotonTrackedTarget> comparator, int... aprilTagIds)
-    {
-        // Camera 1 is used for detecting AprilTag.
-        DetectedObject detectedAprilTag = cam1Vision != null && cam1Pipeline == PipelineType.AprilTag?
-            cam1Vision.getDetectedAprilTag(comparator, aprilTagIds): null;
-
-        if (detectedAprilTag != null)
-        {
-            tracer.traceDebug(moduleName, "AprilTag=%d", detectedAprilTag.target.getFiducialId());
-            if  (robot.ledIndicator != null)
-            {
-                // Show result using LED.
-                robot.ledIndicator.setPhotonDetectedObject(PipelineType.AprilTag, detectedAprilTag);
-            }
-        }
-
-        return detectedAprilTag;
+        return aprilTag;
     }   //getBestDetectedAprilTag
 
     /**
-     * This method returns the best detected color blob.
+     * This method returns the best color blob detected by the cameras that are looking for this type.
      *
-     * @param pipelineType specifies the pipeline type for color blob detection.
-     * @param comparator specifies comparator for sorting the detected objects, can be null if not provided.
-     * @return best detected object.
+     * @param pipelineType specifies the pipeline type of the color blob.
+     * @param comparator specifies the comparator for sorting the detected objects, null to pick the largest one.
+     * @return best detected color blob, null if none.
      */
-    public DetectedObject getBestDetectedColorBlob(
-        PipelineType pipelineType, Comparator<? super PhotonTrackedTarget> comparator)
+    public TargetInfo getBestDetectedColorBlob(PipelineType pipelineType, Comparator<? super TargetInfo> comparator)
     {
-        // Camera 2 is used for detecting color blobs.
-        DetectedObject detectedObj = cam2Vision != null && cam2Pipeline == pipelineType?
-            cam2Vision.getBestDetectedObject(comparator): null;
+        Comparator<? super TargetInfo> order = comparator != null? comparator: this::compareAreas;
+        TargetInfo blob1 = cam1Pipeline == pipelineType? cam1Vision.getBestDetectedTarget(order): null;
+        TargetInfo blob2 = cam2Pipeline == pipelineType? cam2Vision.getBestDetectedTarget(order): null;
+        TargetInfo blob = getBest(order, blob1, blob2);
 
-        if (detectedObj != null && robot.ledIndicator != null)
+        if (robot.ledIndicator != null)
         {
-            robot.ledIndicator.setPhotonDetectedObject(pipelineType, detectedObj);
+            robot.ledIndicator.setPhotonDetectedObject(pipelineType, blob);
         }
 
-        return detectedObj;
+        return blob;
     }   //getBestDetectedColorBlob
 
     /**
-     * This method is called by the comparator to sort the detected object array in descending area of the target.
+     * This method returns the better one of two targets.
+     *
+     * @param order specifies the comparator, the better target is first.
+     * @param target1 specifies the first target, can be null.
+     * @param target2 specifies the second target, can be null.
+     * @return better target, null if both are null.
+     */
+    private TargetInfo getBest(Comparator<? super TargetInfo> order, TargetInfo target1, TargetInfo target2)
+    {
+        return target1 == null? target2: target2 == null || order.compare(target1, target2) <= 0? target1: target2;
+    }   //getBest
+
+    /**
+     * This method is called by the comparator to sort the detected objects in descending area of the target.
      *
      * @param t1 specifies the target 1 object.
      * @param t2 specifies the target 2 object.
      * @return positive value if target 2 area is greater than target 1, negative value if target 2 area is smaller
      *         than target 1, zero if areas are equal.
      */
-    public int compareAreas(PhotonTrackedTarget t1, PhotonTrackedTarget t2)
+    public int compareAreas(TargetInfo t1, TargetInfo t2)
     {
-        return (int)((t2.getArea() - t1.getArea())*100);
-    }   //compareArea
+        return Double.compare(t2.target.getArea(), t1.target.getArea());
+    }   //compareAreas
 
     /**
      * This method determines the closest AprilTag from the given robot pose.
      *
      * @param robotPose specifies the robot pose.
-     * @return closest AprilTag pose.
+     * @return closest AprilTag pose, null if the field has no AprilTags.
      */
-    public static TrcPose2D getClosestAprilTagPose(TrcPose2D robotPose)
+    public static TrcPose2d getClosestAprilTagPose(TrcPose2d robotPose)
     {
-        TrcPose2D closestAprilTagPose = null;
+        TrcPose2d closestAprilTagPose = null;
         double minDistance = Double.MAX_VALUE;
 
-        for (TrcPose2D aprilTagPose: RobotParams.Game.aprilTagFieldPoses)
+        for (TrcPose2d aprilTagPose: RobotParams.Game.aprilTagFieldPoses)
         {
-            double distance = robotPose.distanceTo(aprilTagPose);
+            double distance = aprilTagPose != null? robotPose.distanceTo(aprilTagPose): Double.MAX_VALUE;
 
             if (distance < minDistance)
             {
@@ -368,11 +318,11 @@ public class Vision
             }
         }
 
-        return closestAprilTagPose.clone();
+        return closestAprilTagPose != null? closestAprilTagPose.clone(): null;
     }   //getClosestAprilTagPose
 
     /**
-     * This method update the dashboard with vision status.
+     * This method updates the dashboard with vision status.
      *
      * @param lineNum specifies the starting line number to print the subsystem status.
      * @param slowLoop specifies true if this is a slow loop, false otherwise.
@@ -380,64 +330,45 @@ public class Vision
      */
     public int updateStatus(int lineNum, boolean slowLoop)
     {
-        if (slowLoop && dashboard.getBoolean(DBKEY_SHOW_STATUS, false))
+        if (slowLoop && dashboard.getBoolean(
+                Dashboard.DBKEY_PREFERENCE_VISION_STATUS, RobotParams.Preferences.showVisionStatus))
         {
-            DetectedObject detectedObj;
-
-            if (cam1Vision != null)
-            {
-                if (cam1Pipeline == PipelineType.AprilTag)
-                {
-                    detectedObj = cam1Vision.getDetectedAprilTag(null, null);
-                    if (detectedObj != null)
-                    {
-                        String msg = String.format(
-                            "Cam1Vision[%d]:targetPose=%s,robotPose=%s",
-                            detectedObj.target.getFiducialId(), detectedObj.targetPose, detectedObj.robotPose);
-                        dashboard.putString(DBKEY_PREFIX + "Cam1", msg);
-                    }
-                }
-                else
-                {
-                    detectedObj = cam1Vision.getBestDetectedObject(this::compareAreas);
-                    if (detectedObj != null)
-                    {
-                        String msg = String.format(
-                            "Cam1Vision(%s): targetPose=%s, robotPose=%s",
-                            cam1Pipeline, detectedObj.targetPose, detectedObj.robotPose);
-                        dashboard.putString(DBKEY_PREFIX + "Cam1", msg);
-                    }
-                }
-            }
-
-            if (cam2Vision != null)
-            {
-                if (cam2Pipeline == PipelineType.AprilTag)
-                {
-                    detectedObj = cam2Vision.getDetectedAprilTag(null, null);
-                    if (detectedObj != null)
-                    {
-                        String msg = String.format(
-                            "Cam2Vision[%d]:targetPose=%s,robotPose=%s",
-                            detectedObj.target.getFiducialId(), detectedObj.targetPose, detectedObj.robotPose);
-                        dashboard.putString(DBKEY_PREFIX + "Cam2", msg);
-                    }
-                }
-                else
-                {
-                    detectedObj = cam2Vision.getBestDetectedObject(this::compareAreas);
-                    if (detectedObj != null)
-                    {
-                        String msg = String.format(
-                            "Cam2Vision(%s): targetPose=%s, robotPose=%s",
-                            cam2Pipeline, detectedObj.targetPose, detectedObj.robotPose);
-                        dashboard.putString(DBKEY_PREFIX + "Cam2", msg);
-                    }
-                }
-            }
+            lineNum = updateCameraStatus(lineNum, "Vision/Cam1", cam1Vision, cam1Pipeline);
+            lineNum = updateCameraStatus(lineNum, "Vision/Cam2", cam2Vision, cam2Pipeline);
         }
 
         return lineNum;
     }   //updateStatus
+
+    /**
+     * This method updates the dashboard with what a camera sees.
+     *
+     * @param lineNum specifies the line number to print the status.
+     * @param key specifies the dashboard key of the camera.
+     * @param camera specifies the camera, null if the robot doesn't have it.
+     * @param pipelineType specifies the active pipeline of the camera.
+     * @return next available line number.
+     */
+    private int updateCameraStatus(int lineNum, String key, FrcPhotonVision camera, PipelineType pipelineType)
+    {
+        if (camera != null)
+        {
+            TargetInfo target = pipelineType == PipelineType.AprilTag?
+                camera.getBestDetectedAprilTag(null): camera.getBestDetectedTarget(this::compareAreas);
+
+            if (target != null)
+            {
+                String msg = String.format(
+                    "%s %s: targetPose=%s, robotPose=%s",
+                    pipelineType, target.label, target.getTargetPose(), target.getRobotPose());
+                dashboard.putString(key, msg);
+                dashboard.displayPrintf(lineNum, "%s: %s", key, msg);
+            }
+            // Keep the line of a camera that sees nothing, so the lines don't jump.
+            lineNum++;
+        }
+
+        return lineNum;
+    }   //updateCameraStatus
 
 }   //class Vision

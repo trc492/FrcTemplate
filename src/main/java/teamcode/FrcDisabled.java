@@ -24,6 +24,7 @@ package teamcode;
 
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcRobot.RunMode;
+import trclib.vision.TrcVisionLocalizer;
 
 /**
  * This class implements the code to run in Disabled Mode.
@@ -33,11 +34,10 @@ public class FrcDisabled implements TrcRobot.RobotMode
     //
     // Global objects.
     //
-    @SuppressWarnings("unused")
     private final Robot robot;
 
     /**
-     * Constructor: Create an instance of the object.
+     * Constructor: Creates an instance of the object.
      *
      * @param robot specifies the robot object to access all robot hardware and subsystems.
      */
@@ -67,6 +67,13 @@ public class FrcDisabled implements TrcRobot.RobotMode
         if (robot.ledIndicator != null)
         {
             robot.ledIndicator.setDisabledMode(true);
+        }
+
+        if (robot.visionLocalizer != null)
+        {
+            // The robot may be placed on the field for a match: keep localizing it whenever it stands still.
+            robot.visionLocalizer.setLocalizationMode(
+                TrcVisionLocalizer.LocalizationMode.Continuous, false, true);
         }
     }   //startMode
 

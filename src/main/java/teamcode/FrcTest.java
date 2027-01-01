@@ -8,8 +8,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -22,26 +22,26 @@
 
 package teamcode;
 
-import edu.wpi.first.wpilibj.livewindow.LiveWindow;
-import frclib.drivebase.FrcSwerveBase;
+import org.wpilib.command2.CommandScheduler;
+
+import java.util.Locale;
+
 import frclib.driverio.FrcChoiceMenu;
 import frclib.driverio.FrcDashboard;
-import frclib.driverio.FrcXboxController;
+import teamcode.gamepadprofiles.TestModeProfile;
 import trclib.command.CmdDriveMotorsTest;
+import trclib.command.CmdDriveSpeedTest;
 import trclib.command.CmdPidDrive;
-import trclib.command.CmdPurePursuitDrive;
 import trclib.command.CmdTimedDrive;
 import trclib.controller.TrcPidController;
-import trclib.dataprocessor.TrcUtil;
-import trclib.drivebase.TrcDriveBase.MotorIndex;
 import trclib.motor.TrcMotor;
-import trclib.pathdrive.TrcPose2D;
-import trclib.robotcore.TrcDbgTrace;
-import trclib.robotcore.TrcRobot;
-import trclib.subsystem.TrcShooter.AimInfo;
+import trclib.pathdrive.TrcPose2d;
+import trclib.pathdrive.TrcPurePursuitDrive;
+import trclib.robotcore.TrcCommand;
+import trclib.robotcore.TrcRobot.RunMode;
+import trclib.subsystem.TrcDriveSubsystem;
 import trclib.subsystem.TrcSubsystem;
-import trclib.timer.TrcElapsedTimer;
-import trclib.timer.TrcTimer;
+import trclib.subsystem.TrcSubsystem.TuneAction;
 
 /**
  * This class implements the code to run in Test Mode.
@@ -49,177 +49,78 @@ import trclib.timer.TrcTimer;
 public class FrcTest extends FrcTeleOp
 {
     private static final String moduleName = FrcTest.class.getSimpleName();
-    private static final boolean logEvents = false;
-    private static final boolean debugPid = false;
+    //
+    // Global constants.
+    //
 
-    // Test choices.
-    private static final String DBKEY_PREFIX                = "Test/";
-    private static final String DBKEY_TESTS                 = DBKEY_PREFIX + "Tests";                   //Choices
-    // Drive Base tuning params.
-    private static final String DBKEY_DRIVE_X_TARGET        = DBKEY_PREFIX + "XTarget";                 //Number
-    private static final String DBKEY_DRIVE_Y_TARGET        = DBKEY_PREFIX + "YTarget";                 //Number
-    private static final String DBKEY_TURN_TARGET           = DBKEY_PREFIX + "TurnTarget";              //Number
-    private static final String DBKEY_DRIVE_POWER           = DBKEY_PREFIX + "DrivePower";              //Number
-    private static final String DBKEY_TURN_POWER            = DBKEY_PREFIX + "TurnPower";               //Number
-    private static final String DBKEY_TIMED_DRIVE_POWER     = DBKEY_PREFIX + "TimedDrivePower";         //Number
-    private static final String DBKEY_TIMED_DRIVE_TIME      = DBKEY_PREFIX + "TimedDriveTime";          //Number
-    private static final String DBKEY_DRIVE_X_KP            = DBKEY_PREFIX + "DriveXKp";                //Number
-    private static final String DBKEY_DRIVE_X_KI            = DBKEY_PREFIX + "DriveXKi";                //Number
-    private static final String DBKEY_DRIVE_X_KD            = DBKEY_PREFIX + "DriveXKd";                //Number
-    private static final String DBKEY_DRIVE_X_KF            = DBKEY_PREFIX + "DriveXKf";                //Number
-    private static final String DBKEY_DRIVE_X_IZONE         = DBKEY_PREFIX + "DriveXIZone";             //Number
-    private static final String DBKEY_DRIVE_Y_KP            = DBKEY_PREFIX + "DriveYKp";                //Number
-    private static final String DBKEY_DRIVE_Y_KI            = DBKEY_PREFIX + "DriveYKi";                //Number
-    private static final String DBKEY_DRIVE_Y_KD            = DBKEY_PREFIX + "DriveYKd";                //Number
-    private static final String DBKEY_DRIVE_Y_KF            = DBKEY_PREFIX + "DriveYKf";                //Number
-    private static final String DBKEY_DRIVE_Y_IZONE         = DBKEY_PREFIX + "DriveYIZone";             //Number
-    private static final String DBKEY_TURN_KP               = DBKEY_PREFIX + "TurnKp";                  //Number
-    private static final String DBKEY_TURN_KI               = DBKEY_PREFIX + "TurnKi";                  //Number
-    private static final String DBKEY_TURN_KD               = DBKEY_PREFIX + "TurnKd";                  //Number
-    private static final String DBKEY_TURN_KF               = DBKEY_PREFIX + "TurnKf";                  //Number
-    private static final String DBKEY_TURN_IZONE            = DBKEY_PREFIX + "TurnIZone";               //Number
-    private static final String DBKEY_VEL_KP                = DBKEY_PREFIX + "VelKp";                   //Number
-    private static final String DBKEY_VEL_KI                = DBKEY_PREFIX + "VelKi";                   //Number
-    private static final String DBKEY_VEL_KD                = DBKEY_PREFIX + "VelKd";                   //Number
-    private static final String DBKEY_VEL_KF                = DBKEY_PREFIX + "VelKf";                   //Number
-    private static final String DBKEY_VEL_IZONE             = DBKEY_PREFIX + "VelIZone";                //Number
-    private static final String DBKEY_MAX_VELOCITY          = DBKEY_PREFIX + "MaxVelocity";             //Number
-    private static final String DBKEY_MAX_ACCELERATION      = DBKEY_PREFIX + "MaxAcceleration";         //Number
-    private static final String DBKEY_MAX_DECELERATION      = DBKEY_PREFIX + "MaxDeceleration";         //Number
-    private static final String DBKEY_ROBOT_VEL             = DBKEY_PREFIX + "RobotVelocity";           //Number
-    private static final String DBKEY_TARGET_VEL            = DBKEY_PREFIX + "TargetVelocity";          //Number
-    private static final String DBKEY_ROBOT_POS             = DBKEY_PREFIX + "RobotPosition";           //Number
-    private static final String DBKEY_TARGET_POS            = DBKEY_PREFIX + "TargetPosition";          //Number
-    // Subsystem tuning params.
-    private static final String DBKEY_SUBSYSTEM_NAME        = DBKEY_PREFIX + "SubsystemName";           //String
-    private static final String DBKEY_SUBSYSTEM_KP          = DBKEY_PREFIX + "SubsystemKp";             //Number
-    private static final String DBKEY_SUBSYSTEM_KI          = DBKEY_PREFIX + "SubsystemKi";             //Number
-    private static final String DBKEY_SUBSYSTEM_KD          = DBKEY_PREFIX + "SubsystemKd";             //Number
-    private static final String DBKEY_SUBSYSTEM_KF          = DBKEY_PREFIX + "SubsystemKf";             //Number
-    private static final String DBKEY_SUBSYSTEM_IZONE       = DBKEY_PREFIX + "SubsystemIZone";          //Number
-    private static final String DBKEY_SUBSYSTEM_TOLERANCE   = DBKEY_PREFIX + "SubsystemTolerance";      //Number
-    private static final String DBKEY_SUBSYSTEM_SOFTWARE_PID= DBKEY_PREFIX + "SubsystemSoftwarePid";    //Boolean
-    private static final String DBKEY_SUBSYSTEM_KS          = DBKEY_PREFIX + "SubsystemKs";             //Number
-    private static final String DBKEY_SUBSYSTEM_KV          = DBKEY_PREFIX + "SubsystemKv";             //Number
-    private static final String DBKEY_SUBSYSTEM_KA          = DBKEY_PREFIX + "SubsystemKa";             //Number
-    public static final String DBKEY_SUBSYSTEM_GRAVITY_POWER= DBKEY_PREFIX + "SubsystemGravityPower";   //Number
-    public static final String DBKEY_SUBSYSTEM_TUNE_INPUT   = DBKEY_PREFIX + "SubsystemTuneInput";      //Number
-    public static final String DBKEY_SUBSYSTEM_TUNE_TARGET  = DBKEY_PREFIX + "SubsystemTuneTarget";     //Number
-    // Shoot Table tuning.
-    private static final String DBKEY_SHOOT_DISTANCE        = DBKEY_PREFIX + "ShootDistance";           //Number
-    private static final String DBKEY_SHOOT_VELOCITY        = DBKEY_PREFIX + "ShootVelocity";           //Number
-    private static final String DBKEY_SHOOT_PAN_POS         = DBKEY_PREFIX + "ShootPanPos";             //Number
-    private static final String DBKEY_SHOOT_TILT_POS        = DBKEY_PREFIX + "ShootTiltPos";            //Number
     //
     // Tests.
     //
     private enum Test
     {
-        SubsystemsTest,
-        DriveSpeedTest,
-        DriveMotorsTest,
-        XTimedDrive,
-        YTimedDrive,
-        PurePursuitDrive,
-        PidDrive,
-        TuneDriveBasePid,
-        TuneSubsystem,
-        VisionTest,
-        SwerveCalibration,
-        TuneShootTable,
-        LiveWindow
+        SUBSYSTEMS_TEST,
+        DRIVE_SPEED_TEST,
+        DRIVE_MOTORS_TEST,
+        X_TIMED_DRIVE,
+        Y_TIMED_DRIVE,
+        PP_DRIVE,
+        PID_DRIVE,
+        TUNE_SUBSYSTEM,
+        VISION_TEST
     }   //enum Test
 
     /**
-     * This class encapsulates all test choices for test mode.
+     * This class encapsulates all user choices for test mode from the smart dashboard.
+     *
+     * To add a test choice, follow the steps below:
+     * 1. Add a DBKEY string constant.
+     * 2. If the choice is a choice menu, create a FrcChoiceMenu variable for it, create the enum type if necessary,
+     *    add code to create the FrcChoiceMenu object and add choices to it.
+     * 3. Publish the new choice to the Dashboard (refreshKey) with its default value if necessary.
+     * 4. Add a getter method for the new choice.
+     * 5. Add an entry of the new choice to the toString method.
      */
     public static class TestChoices
     {
-        private final FrcDashboard dashboard;
-        // Choice menus
+        private final FrcDashboard dashboard = FrcDashboard.getInstance();
         private final FrcChoiceMenu<Test> testMenu;
 
         public TestChoices()
         {
-            this.dashboard = FrcDashboard.getInstance();
             //
-            // Create choice menus.
+            // Create test mode specific choice menus.
             //
-            testMenu = new FrcChoiceMenu<>(DBKEY_TESTS);
+            testMenu = new FrcChoiceMenu<>(Dashboard.DBKEY_TEST_TESTS);
             //
-            // Populate choice menus.
+            // Populate test mode menus.
             //
-            testMenu.addChoice(Test.SubsystemsTest.name(), Test.SubsystemsTest, true, false);
-            testMenu.addChoice(Test.DriveSpeedTest.name(), Test.DriveSpeedTest);
-            testMenu.addChoice(Test.DriveMotorsTest.name(), Test.DriveMotorsTest);
-            testMenu.addChoice(Test.XTimedDrive.name(), Test.XTimedDrive);
-            testMenu.addChoice(Test.YTimedDrive.name(), Test.YTimedDrive);
-            testMenu.addChoice(Test.PurePursuitDrive.name(), Test.PurePursuitDrive);
-            testMenu.addChoice(Test.PidDrive.name(), Test.PidDrive);
-            testMenu.addChoice(Test.TuneDriveBasePid.name(), Test.TuneDriveBasePid);
-            testMenu.addChoice(Test.TuneSubsystem.name(), Test.TuneSubsystem);
-            testMenu.addChoice(Test.VisionTest.name(), Test.VisionTest);
-            testMenu.addChoice(Test.SwerveCalibration.name(), Test.SwerveCalibration);
-            testMenu.addChoice(Test.TuneShootTable.name(), Test.TuneShootTable);
-            testMenu.addChoice(Test.LiveWindow.name(), Test.LiveWindow, false, true);
+            testMenu.addChoice("Subsystems Test", Test.SUBSYSTEMS_TEST, true, false);
+            testMenu.addChoice("Drive Speed Test", Test.DRIVE_SPEED_TEST);
+            testMenu.addChoice("Drive Motors Test", Test.DRIVE_MOTORS_TEST);
+            testMenu.addChoice("X Timed Drive", Test.X_TIMED_DRIVE);
+            testMenu.addChoice("Y Timed Drive", Test.Y_TIMED_DRIVE);
+            testMenu.addChoice("PurePursuit Drive", Test.PP_DRIVE);
+            testMenu.addChoice("PID Drive", Test.PID_DRIVE);
+            testMenu.addChoice("Tune Subsystem", Test.TUNE_SUBSYSTEM);
+            testMenu.addChoice("Vision Test", Test.VISION_TEST, false, true);
             //
-            // Publish to Dashboard (Choice menus are Choosers and don't need publishing).
+            // Initialize dashboard with default choice values.
             //
-            dashboard.refreshKey(DBKEY_DRIVE_X_TARGET, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_Y_TARGET, 0.0);
-            dashboard.refreshKey(DBKEY_TURN_TARGET, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_POWER, 0.5);
-            dashboard.refreshKey(DBKEY_TURN_POWER, 0.5);
-            dashboard.refreshKey(DBKEY_TIMED_DRIVE_POWER, 0.5);
-            dashboard.refreshKey(DBKEY_TIMED_DRIVE_TIME, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_X_KP, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_X_KI, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_X_KD, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_X_KF, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_X_IZONE, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_Y_KP, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_Y_KI, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_Y_KD, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_Y_KF, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_Y_IZONE, 0.0);
-            dashboard.refreshKey(DBKEY_TURN_KP, 0.0);
-            dashboard.refreshKey(DBKEY_TURN_KI, 0.0);
-            dashboard.refreshKey(DBKEY_TURN_KD, 0.0);
-            dashboard.refreshKey(DBKEY_TURN_KF, 0.0);
-            dashboard.refreshKey(DBKEY_TURN_IZONE, 0.0);
-            dashboard.refreshKey(DBKEY_VEL_KP, 0.0);
-            dashboard.refreshKey(DBKEY_VEL_KI, 0.0);
-            dashboard.refreshKey(DBKEY_VEL_KD, 0.0);
-            dashboard.refreshKey(DBKEY_VEL_KF, 0.0);
-            dashboard.refreshKey(DBKEY_VEL_IZONE, 0.0);
-            dashboard.refreshKey(DBKEY_MAX_VELOCITY, 0.0);
-            dashboard.refreshKey(DBKEY_MAX_ACCELERATION, 0.0);
-            dashboard.refreshKey(DBKEY_MAX_DECELERATION, 0.0);
-            dashboard.refreshKey(DBKEY_ROBOT_VEL, 0.0);
-            dashboard.refreshKey(DBKEY_TARGET_VEL, 0.0);
-            dashboard.refreshKey(DBKEY_ROBOT_POS, 0.0);
-            dashboard.refreshKey(DBKEY_TARGET_POS, 0.0);
+            dashboard.refreshKey(Dashboard.DBKEY_TEST_X_TARGET, 0.0);    // in ft
+            dashboard.refreshKey(Dashboard.DBKEY_TEST_Y_TARGET, 0.0);    // in ft
+            dashboard.refreshKey(Dashboard.DBKEY_TEST_TURN_TARGET, 0.0); // in degrees
+            dashboard.refreshKey(Dashboard.DBKEY_TEST_DRIVE_POWER, 0.5);
+            dashboard.refreshKey(Dashboard.DBKEY_TEST_TURN_POWER, 0.5);
+            dashboard.refreshKey(Dashboard.DBKEY_TEST_DRIVE_TIME, 0.0);  // in seconds
+
             dashboard.refreshKey(
-                DBKEY_SUBSYSTEM_NAME,
+                TrcSubsystem.DBKEY_TUNE_ITEM_NAME,
                 RobotParams.Preferences.testSubsystemName != null? RobotParams.Preferences.testSubsystemName: "");
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_KP, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_KI, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_KD, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_KF, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_IZONE, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_TOLERANCE, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_SOFTWARE_PID, false);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_KS, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_KV, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_KA, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_GRAVITY_POWER, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_TUNE_INPUT, 0.0);
-            dashboard.refreshKey(DBKEY_SUBSYSTEM_TUNE_TARGET, 0.0);
-            // Shoot Table tuning.
-            dashboard.refreshKey(DBKEY_SHOOT_DISTANCE, 0.0);
-            dashboard.refreshKey(DBKEY_SHOOT_VELOCITY, 0.0);
-            dashboard.refreshKey(DBKEY_SHOOT_PAN_POS, 0.0);
-            dashboard.refreshKey(DBKEY_SHOOT_TILT_POS, 0.0);
+            TrcSubsystem.publishTuneParams();
+            dashboard.refreshKey(TrcDriveSubsystem.DBKEY_TEST_AREA_LENGTH, 0.0);
+            dashboard.refreshKey(TrcDriveSubsystem.DBKEY_TEST_AREA_WIDTH, 0.0);
+            dashboard.refreshKey(
+                TrcDriveSubsystem.DBKEY_MIN_BATTERY_VOLTAGE, TrcDriveSubsystem.DEF_MIN_BATTERY_VOLTAGE);
         }   //TestChoices
 
         //
@@ -228,392 +129,239 @@ public class FrcTest extends FrcTeleOp
 
         public Test getTest()
         {
-            return testMenu.getCurrentChoiceObject();            
+            return testMenu.getCurrentChoiceObject();
         }   //getTest
 
-        public double getDriveXTarget()
+        public double getXTarget()
         {
-            return dashboard.getNumber(DBKEY_DRIVE_X_TARGET, 0.0);
-        }   //getDriveXTarget
+            return dashboard.getNumber(Dashboard.DBKEY_TEST_X_TARGET, 0.0);
+        }   //getXTarget
 
-        public double getDriveYTarget()
+        public double getYTarget()
         {
-            return dashboard.getNumber(DBKEY_DRIVE_Y_TARGET, 0.0);
-        }   //getDriveYTarget
+            return dashboard.getNumber(Dashboard.DBKEY_TEST_Y_TARGET, 0.0);
+        }   //getYTarget
 
         public double getTurnTarget()
         {
-            return dashboard.getNumber(DBKEY_TURN_TARGET, 0.0);
+            return dashboard.getNumber(Dashboard.DBKEY_TEST_TURN_TARGET, 0.0);
         }   //getTurnTarget
 
         public double getDrivePower()
         {
-            return dashboard.getNumber(DBKEY_DRIVE_POWER, 0.5);
+            return dashboard.getNumber(Dashboard.DBKEY_TEST_DRIVE_POWER, 0.5);
         }   //getDrivePower
 
         public double getTurnPower()
         {
-            return dashboard.getNumber(DBKEY_TURN_POWER, 0.5);
+            return dashboard.getNumber(Dashboard.DBKEY_TEST_TURN_POWER, 0.5);
         }   //getTurnPower
 
-        public double getTimedDrivePower()
+        public double getDriveTime()
         {
-            return dashboard.getNumber(DBKEY_TIMED_DRIVE_POWER, 0.5);
-        }   //getTImedDrivePower
-
-        public double getTimedDriveTime()
-        {
-            return dashboard.getNumber(DBKEY_TIMED_DRIVE_TIME, 0.0);
-        }   //getTimedDriveTime
-
-        public TrcPidController.PidCoefficients getDriveXPidCoefficients()
-        {
-            return new TrcPidController.PidCoefficients(
-                dashboard.getNumber(DBKEY_DRIVE_X_KP, 0.0),
-                dashboard.getNumber(DBKEY_DRIVE_X_KI, 0.0),
-                dashboard.getNumber(DBKEY_DRIVE_X_KD, 0.0),
-                dashboard.getNumber(DBKEY_DRIVE_X_KF, 0.0),
-                dashboard.getNumber(DBKEY_DRIVE_X_IZONE, 0.0));
-        }   //getDriveXPidCoefficients
-
-        public void setDriveXPidCoefficients(TrcPidController.PidCoefficients pidCoeffs)
-        {
-            dashboard.putNumber(DBKEY_DRIVE_X_KP, pidCoeffs.kP);
-            dashboard.putNumber(DBKEY_DRIVE_X_KI, pidCoeffs.kI);
-            dashboard.putNumber(DBKEY_DRIVE_X_KD, pidCoeffs.kD);
-            dashboard.putNumber(DBKEY_DRIVE_X_KF, pidCoeffs.kF);
-            dashboard.putNumber(DBKEY_DRIVE_X_IZONE, pidCoeffs.iZone);
-        }   //setDriveXPidCoefficients
-
-        public TrcPidController.PidCoefficients getDriveYPidCoefficients()
-        {
-            return new TrcPidController.PidCoefficients(
-                dashboard.getNumber(DBKEY_DRIVE_Y_KP, 0.0),
-                dashboard.getNumber(DBKEY_DRIVE_Y_KI, 0.0),
-                dashboard.getNumber(DBKEY_DRIVE_Y_KD, 0.0),
-                dashboard.getNumber(DBKEY_DRIVE_Y_KF, 0.0),
-                dashboard.getNumber(DBKEY_DRIVE_Y_IZONE, 0.0));
-        }   //getDriveYPidCoefficients
-
-        public void setDriveYPidCoefficients(TrcPidController.PidCoefficients pidCoeffs)
-        {
-            dashboard.putNumber(DBKEY_DRIVE_Y_KP, pidCoeffs.kP);
-            dashboard.putNumber(DBKEY_DRIVE_Y_KI, pidCoeffs.kI);
-            dashboard.putNumber(DBKEY_DRIVE_Y_KD, pidCoeffs.kD);
-            dashboard.putNumber(DBKEY_DRIVE_Y_KF, pidCoeffs.kF);
-            dashboard.putNumber(DBKEY_DRIVE_Y_IZONE, pidCoeffs.iZone);
-        }   //setDriveYPidCoefficients
-
-        public TrcPidController.PidCoefficients getTurnPidCoefficients()
-        {
-            return new TrcPidController.PidCoefficients(
-                dashboard.getNumber(DBKEY_TURN_KP, 0.0),
-                dashboard.getNumber(DBKEY_TURN_KI, 0.0),
-                dashboard.getNumber(DBKEY_TURN_KD, 0.0),
-                dashboard.getNumber(DBKEY_TURN_KF, 0.0),
-                dashboard.getNumber(DBKEY_TURN_IZONE, 0.0));
-        }   //getTurnPidCoefficients
-
-        public void setTurnPidCoefficients(TrcPidController.PidCoefficients pidCoeffs)
-        {
-            dashboard.putNumber(DBKEY_TURN_KP, pidCoeffs.kP);
-            dashboard.putNumber(DBKEY_TURN_KI, pidCoeffs.kI);
-            dashboard.putNumber(DBKEY_TURN_KD, pidCoeffs.kD);
-            dashboard.putNumber(DBKEY_TURN_KF, pidCoeffs.kF);
-            dashboard.putNumber(DBKEY_TURN_IZONE, pidCoeffs.iZone);
-        }   //setTurnPidCoefficients
-
-        public TrcPidController.PidCoefficients getVelPidCoefficients()
-        {
-            return new TrcPidController.PidCoefficients(
-                dashboard.getNumber(DBKEY_VEL_KP, 0.0),
-                dashboard.getNumber(DBKEY_VEL_KI, 0.0),
-                dashboard.getNumber(DBKEY_VEL_KD, 0.0),
-                dashboard.getNumber(DBKEY_VEL_KF, 0.0),
-                dashboard.getNumber(DBKEY_VEL_IZONE, 0.0));
-        }   //getVelPidCoefficients
-
-        public void setVelPidCoefficients(TrcPidController.PidCoefficients pidCoeffs)
-        {
-            dashboard.putNumber(DBKEY_VEL_KP, pidCoeffs.kP);
-            dashboard.putNumber(DBKEY_VEL_KI, pidCoeffs.kI);
-            dashboard.putNumber(DBKEY_VEL_KD, pidCoeffs.kD);
-            dashboard.putNumber(DBKEY_VEL_KF, pidCoeffs.kF);
-            dashboard.putNumber(DBKEY_VEL_IZONE, pidCoeffs.iZone);
-        }   //setVelPidCoefficients
-
-        public double getMaxVelocity()
-        {
-            return dashboard.getNumber(DBKEY_MAX_VELOCITY, 0.0);
-        }   //getMaxVelocity
-
-        public double getMaxAcceleration()
-        {
-            return dashboard.getNumber(DBKEY_MAX_ACCELERATION, 0.0);
-        }   //getMaxAcceleration
-
-        public double getMaxDeceleration()
-        {
-            return dashboard.getNumber(DBKEY_MAX_DECELERATION, 0.0);
-        }   //getMaxDeceleration
+            return dashboard.getNumber(Dashboard.DBKEY_TEST_DRIVE_TIME, 0.0);
+        }   //getDriveTime
 
         public String getSubsystemName()
         {
             return dashboard.getString(
-                DBKEY_SUBSYSTEM_NAME,
+                TrcSubsystem.DBKEY_TUNE_ITEM_NAME,
                 RobotParams.Preferences.testSubsystemName != null? RobotParams.Preferences.testSubsystemName: "");
         }   //getSubsystemName
-
-        public TrcMotor.PidParams getSubsystemPidParameters()
-        {
-            return new TrcMotor.PidParams()
-                .setPidCoefficients(
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_KP, 0.0),
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_KI, 0.0),
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_KD, 0.0),
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_KF, 0.0),
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_IZONE, 0.0))
-                .setFFCoefficients(
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_KS, 0.0),
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_KV, 0.0),
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_KA, 0.0))
-                .setPidControlParams(
-                    dashboard.getNumber(DBKEY_SUBSYSTEM_TOLERANCE, 0.0),
-                    dashboard.getBoolean(DBKEY_SUBSYSTEM_SOFTWARE_PID, false));
-        }   //getSubsystemPidParameters
-
-        public void setSubsystemPidParameters(TrcMotor.PidParams pidParams)
-        {
-            if (pidParams.pidCoeffs != null)
-            {
-                dashboard.putNumber(DBKEY_SUBSYSTEM_KP, pidParams.pidCoeffs.kP);
-                dashboard.putNumber(DBKEY_SUBSYSTEM_KI, pidParams.pidCoeffs.kI);
-                dashboard.putNumber(DBKEY_SUBSYSTEM_KD, pidParams.pidCoeffs.kD);
-                dashboard.putNumber(DBKEY_SUBSYSTEM_KF, pidParams.pidCoeffs.kF);
-                dashboard.putNumber(DBKEY_SUBSYSTEM_IZONE, pidParams.pidCoeffs.iZone);
-            }
-
-            if (pidParams.ffCoeffs != null)
-            {
-                dashboard.putNumber(DBKEY_SUBSYSTEM_KS, pidParams.ffCoeffs.kS);
-                dashboard.putNumber(DBKEY_SUBSYSTEM_KV, pidParams.ffCoeffs.kV);
-                dashboard.putNumber(DBKEY_SUBSYSTEM_KA, pidParams.ffCoeffs.kA);
-            }
-
-            dashboard.putNumber(DBKEY_SUBSYSTEM_TOLERANCE, pidParams.pidTolerance);
-            dashboard.putBoolean(DBKEY_SUBSYSTEM_SOFTWARE_PID, pidParams.useSoftwarePid);
-        }   //setSubsystemPidParameters
 
         @Override
         public String toString()
         {
             return String.format(
-                "test=\"%s\" " +
+                Locale.US,
+                "Test=\"%s\" " +
                 "xTarget=\"%.1f ft\" " +
                 "yTarget=\"%.1f ft\" " +
                 "turnTarget=\"%.0f deg\" " +
                 "drivePower=\"%.1f\" " +
                 "turnPower=\"%.1f\" " +
-                "timedDrivePower=\"%.1f\" " +
-                "timedDriveTime=\"%.0f sec\" " +
-                "driveXPidCoeff=\"%s\" " +
-                "driveYPidCoeff=\"%s\" " +
-                "turnPidCoeff=\"%s\" " +
-                "velPidCoeff=\"%s\" " +
-                "maxVelocity=\"%.1f\" " +
-                "maxAcceleration=\"%.1f\" " +
-                "maxDeceleration=\"%.1f\" " +
-                "subsystemName=\"%s\" " +
-                "subsystemPidParams=\"%s\" ",
-                getTest(), getDriveXTarget(), getDriveYTarget(), getTurnTarget(), getDrivePower(), getTurnPower(),
-                getTimedDrivePower(), getTimedDriveTime(), getDriveXPidCoefficients(), getDriveYPidCoefficients(),
-                getTurnPidCoefficients(), getVelPidCoefficients(), getMaxVelocity(), getMaxAcceleration(),
-                getMaxDeceleration(), getSubsystemName(), getSubsystemPidParameters());
+                "driveTime=\"%.0f sec\" " +
+                "subsystemName=\"%s\" ",
+                getTest(), getXTarget(), getYTarget(), getTurnTarget(), getDrivePower(), getTurnPower(),
+                getDriveTime(), getSubsystemName());
         }   //toString
+
     }   //class TestChoices
 
     //
     // Global objects.
     //
     public static final TestChoices testChoices = new TestChoices();
-    private static final TrcElapsedTimer loopPerfTimer =
-        RobotParams.Preferences.useLoopPerformanceMonitor? new TrcElapsedTimer("loopPerfMonitor", 2.0): null;
-    private TrcRobot.RobotCommand testCommand = null;
-    // Drive Speed Test.
-    private double maxDriveVelocity = 0.0;
-    private double maxDriveAcceleration = 0.0;
-    private double maxDriveDeceleration = 0.0;
-    private double maxTurnVelocity = 0.0;
-    private Double prevTime = null;
-    private Double prevVelocity = null;
-    // Tune Drive PID.
-    private TrcPose2D tuneDriveStartPoint = null;
-    private TrcPose2D tuneDriveEndPoint = null;
-    private boolean tuneDriveAtEndPoint = false;
+    // The test that was selected when the mode started.
+    private Test test = null;
+    private TrcCommand testCommand = null;
 
+    /**
+     * Constructor: Creates an instance of the object.
+     *
+     * @param robot specifies the robot object to access all robot hardware and subsystems.
+     */
     public FrcTest(Robot robot)
     {
         //
         // Call TeleOp constructor.
         //
         super(robot);
-        //
-        // Create and initialize global objects.
-        //
-
+        // FrcTeleOp has created the profiles of the people.
+        new TestModeProfile(robot, this);
     }   //FrcTest
 
+    /**
+     * This method selects the gamepad profiles for the selected test.
+     */
+    @Override
+    protected void selectGamepadProfiles()
+    {
+        String driverSuffix = "", operatorSuffix = "";
+
+        switch (test)
+        {
+            case SUBSYSTEMS_TEST:
+            case DRIVE_SPEED_TEST:
+            case VISION_TEST:
+                break;
+
+            case TUNE_SUBSYSTEM:
+                driverSuffix = TestModeProfile.TUNE_SUBSYSTEM;
+                operatorSuffix = TestModeProfile.TUNE_SUBSYSTEM;
+                break;
+
+            default:
+                driverSuffix = TestModeProfile.NO_STICKS;
+                operatorSuffix = TestModeProfile.NO_STICKS;
+                break;
+        }
+
+        robot.profileSelector.selectProfiles(
+            robot.profileSelector.getDriverId() + driverSuffix,
+            robot.profileSelector.getOperatorId() + operatorSuffix);
+    }   //selectGamepadProfiles
+
     //
-    // Extending TrcRobot.RunMode methods in FrcTeleOp.
+    // Overriding TrcRobot.RobotMode.
     //
 
     @Override
-    public void startMode(TrcRobot.RunMode prevMode, TrcRobot.RunMode nextMode)
+    public void startMode(RunMode prevMode, RunMode nextMode)
     {
+        if (RobotParams.Preferences.hybridMode)
+        {
+            // Cancels all running commands at the start of test mode.
+            CommandScheduler.getInstance().cancelAll();
+        }
+        // Changing the test on the dashboard takes effect the next time Test mode starts.
+        test = testChoices.getTest();
         //
         // Call TeleOp startMode.
         //
         super.startMode(prevMode, nextMode);
-        robot.globalTracer.logInfo(moduleName, "TestChoices", "%s", testChoices);
+        //
+        // Retrieve Test choices.
+        //
+        robot.globalTracer.traceInfo(moduleName, "TestChoices: " + testChoices);
         //
         // Create Command objects according to test choice.
         //
-        boolean liveWindowEnabled = false;
-        Test test = testChoices.getTest();
-
         switch (test)
         {
-            case DriveSpeedTest:
-                maxDriveVelocity = 0.0;
-                maxDriveAcceleration = 0.0;
-                maxDriveDeceleration = 0.0;
-                maxTurnVelocity = 0.0;
-                prevTime = null;
-                prevVelocity = null;
+            case DRIVE_SPEED_TEST:
+                // Drive the robot with the gamepad: it measures the max velocity, acceleration and turn rate.
+                if (robot.robotBase != null)
+                {
+                    testCommand = new CmdDriveSpeedTest(moduleName + ".testCommand", robot.robotBase.driveBase);
+                }
                 break;
 
-            case DriveMotorsTest:
+            case DRIVE_MOTORS_TEST:
                 if (robot.robotBase != null)
                 {
                     testCommand = new CmdDriveMotorsTest(
-                        robot.robotBase.driveBase, robot.robotBase.driveMotors, 5.0, 0.5);
-                    testCommand.start();
+                        moduleName + ".testCommand", robot.robotBase.driveBase, robot.robotBase.driveMotors, 5.0, 0.5);
                 }
                 break;
 
-            case XTimedDrive:
-            case YTimedDrive:
-                if (robot.robotBase != null &&
-                    (test == Test.YTimedDrive || robot.robotBase.driveBase.supportsHolonomicDrive()))
+            case X_TIMED_DRIVE:
+                // X is forward.
+                if (robot.robotBase != null)
                 {
-                    double xPower, yPower;
-
-                    xPower = yPower = testChoices.getDrivePower();
-                    if (test == Test.XTimedDrive)
-                    {
-                        yPower = 0.0;
-                    }
-                    else
-                    {
-                        xPower = 0.0;
-                    }
                     robot.robotBase.driveBase.resetOdometry();
-                    // robot.robotDrive.driveBase.setGyroAssistEnabled(robot.robotDrive.pidDrive.getTurnPidCtrl());
                     testCommand = new CmdTimedDrive(
-                        robot.robotBase.driveBase, 0.0, testChoices.getTimedDriveTime(), xPower, yPower, 0.0);
-                    testCommand.start();
+                        moduleName + ".testCommand", robot.robotBase.driveBase, 0.0, testChoices.getDriveTime(),
+                        testChoices.getDrivePower(), 0.0, 0.0);
                 }
                 break;
 
-            case PurePursuitDrive:
+            case Y_TIMED_DRIVE:
+                // Y is left, holonomic drive bases only.
+                if (robot.robotBase != null && robot.robotBase.driveBase.supportsHolonomicDrive())
+                {
+                    robot.robotBase.driveBase.resetOdometry();
+                    testCommand = new CmdTimedDrive(
+                        moduleName + ".testCommand", robot.robotBase.driveBase, 0.0, testChoices.getDriveTime(),
+                        0.0, testChoices.getDrivePower(), 0.0);
+                }
+                break;
+
+            case PP_DRIVE:
                 if (robot.robotBase != null && robot.robotBase.purePursuitDrive != null)
                 {
                     robot.robotBase.driveBase.resetOdometry();
-                    testCommand = new CmdPurePursuitDrive(
-                        robot.robotBase.driveBase, testChoices.getDriveXPidCoefficients(),
-                        testChoices.getDriveYPidCoefficients(), testChoices.getTurnPidCoefficients(),
-                        testChoices.getVelPidCoefficients());
-
-                    ((CmdPurePursuitDrive) testCommand).startPath(
-                        0.0, true,
-                        testChoices.getMaxVelocity(),
-                        testChoices.getMaxAcceleration(),
-                        testChoices.getMaxDeceleration(),
-                        testChoices.getDrivePower(),
-                        testChoices.getTurnPower(),
-                        new TrcPose2D(
-                            testChoices.getDriveXTarget()*12.0,
-                            testChoices.getDriveYTarget()*12.0,
-                            testChoices.getTurnTarget()));
-                    robot.robotBase.purePursuitDrive.setTraceLevel(
-                        TrcDbgTrace.MsgLevel.INFO, logEvents, debugPid, false);
+                    robot.robotBase.purePursuitDrive.start(
+                        new TrcPurePursuitDrive.PathParams()
+                            .setOutputLimits(testChoices.getDrivePower(), testChoices.getTurnPower())
+                            .setPath(
+                                true,
+                                new TrcPose2d(
+                                    testChoices.getXTarget()*12.0, testChoices.getYTarget()*12.0,
+                                    testChoices.getTurnTarget())));
                 }
                 break;
 
-            case PidDrive:
+            case PID_DRIVE:
                 if (robot.robotBase != null && robot.robotBase.pidDrive != null)
                 {
                     robot.robotBase.driveBase.resetOdometry();
-                    testCommand = new CmdPidDrive(robot.robotBase.driveBase, robot.robotBase.pidDrive);
-
-                    ((CmdPidDrive) testCommand).startPath(
-                        0.0, testChoices.getDrivePower(), testChoices.getTurnPower(), null,
-                        new TrcPose2D(
-                            testChoices.getDriveXTarget()*12.0, testChoices.getDriveYTarget()*12.0,
+                    // Turn exactly as asked, even if it is more than 180 degrees.
+                    robot.robotBase.pidDrive.setWarpSpaceEnabled(false);
+                    testCommand = new CmdPidDrive(
+                        moduleName + ".testCommand", robot.robotBase.driveBase, robot.robotBase.pidDrive);
+                    ((CmdPidDrive) testCommand).setPath(
+                        0.0, testChoices.getDrivePower(), null, null,
+                        new TrcPose2d(
+                            testChoices.getXTarget()*12.0, testChoices.getYTarget()*12.0,
                             testChoices.getTurnTarget()));
-                    robot.robotBase.pidDrive.setTraceLevel(
-                        TrcDbgTrace.MsgLevel.INFO, logEvents, debugPid, false);
                 }
-                break;
-
-            case VisionTest:
-                if (robot.vision != null)
-                {
-                    robot.vision.setCam1Pipeline();
-                    robot.vision.setCam2Pipeline();
-                }
-                break;
-
-            case SwerveCalibration:
-                if (robot.robotBase != null && robot.robotBase instanceof FrcSwerveBase)
-                {
-                    robot.globalTracer.traceInfo(moduleName, "Start Swerve Calibration.");
-                    setControlsEnabled(false);
-                    ((FrcSwerveBase) robot.robotBase).startSteeringCalibration();
-                }
-                break;
-
-            case LiveWindow:
-                liveWindowEnabled = true;
                 break;
 
             default:
                 break;
         }
 
-        LiveWindow.setEnabled(liveWindowEnabled);
         //
-        // Start test state machine if necessary.
+        // Start test command if necessary.
         //
-
+        if (testCommand != null)
+        {
+            testCommand.start();
+        }
     }   //startMode
 
     @Override
-    public void stopMode(TrcRobot.RunMode prevMode, TrcRobot.RunMode nextMode)
+    public void stopMode(RunMode prevMode, RunMode nextMode)
     {
-        switch (testChoices.getTest())
+        switch (test)
         {
-            case XTimedDrive:
-            case YTimedDrive:
+            case X_TIMED_DRIVE:
+            case Y_TIMED_DRIVE:
                 // Cancel GyroAssist in case we turned it on for timed drive.
-                robot.robotBase.driveBase.setGyroAssistEnabled(null);
-                break;
-
-            case SwerveCalibration:
-                if (robot.robotBase != null && robot.robotBase instanceof FrcSwerveBase)
+                if (robot.robotBase != null)
                 {
-                    robot.globalTracer.traceInfo(moduleName, "Stop Swerve Calibration.");
-                    ((FrcSwerveBase) robot.robotBase).stopSteeringCalibration();
+                    robot.robotBase.driveBase.setGyroAssistEnabled(null);
                 }
                 break;
 
@@ -624,6 +372,14 @@ public class FrcTest extends FrcTeleOp
         if (testCommand != null)
         {
             testCommand.cancel();
+            // The next test may not have a command, it must not start this one again.
+            testCommand = null;
+        }
+
+        if (robot.robotBase != null && robot.robotBase.pidDrive != null)
+        {
+            // The PID drive test turned it off.
+            robot.robotBase.pidDrive.setWarpSpaceEnabled(true);
         }
 
         super.stopMode(prevMode, nextMode);
@@ -646,449 +402,154 @@ public class FrcTest extends FrcTeleOp
     public void periodic(double elapsedTime, boolean slowPeriodicLoop)
     {
         int lineNum = 1;
-        Test test = testChoices.getTest();
-        //
-        // Run the testCommand if any.
-        //
-        if (testCommand != null)
-        {
-            testCommand.cmdPeriodic(elapsedTime);
-        }
+
         //
         // Run test Cmd.
         //
         switch (test)
         {
-            case DriveSpeedTest:
-                if (robot.robotBase != null)
-                {
-                    double currTime = TrcTimer.getCurrentTime();
-                    TrcPose2D velPose = robot.robotBase.driveBase.getRobotVelocity();
-                    double velocity = TrcUtil.magnitude(velPose.x, velPose.y);
-                    double acceleration = 0.0;
-                    double deceleration = 0.0;
-                    Double deltaTime = prevTime == null? null: currTime - prevTime;
-
-                    if (deltaTime != null)
-                    {
-                        if (velocity > prevVelocity)
-                        {
-                            acceleration = (velocity - prevVelocity)/deltaTime;
-                        }
-                        else
-                        {
-                            deceleration = (prevVelocity - velocity)/deltaTime;
-                        }
-                    }
-
-                    if (velocity > maxDriveVelocity)
-                    {
-                        maxDriveVelocity = velocity;
-                    }
-
-                    if (acceleration > maxDriveAcceleration)
-                    {
-                        maxDriveAcceleration = acceleration;
-                    }
-
-                    if (deceleration > maxDriveDeceleration)
-                    {
-                        maxDriveDeceleration = deceleration;
-                    }
-
-                    if (velPose.angle > maxTurnVelocity)
-                    {
-                        maxTurnVelocity = velPose.angle;
-                    }
-
-                    prevTime = currTime;
-                    prevVelocity = velocity;
-
-                    if (slowPeriodicLoop)
-                    {
-                        robot.dashboard.displayPrintf(lineNum++, "Drive Vel: (%.1f/%.1f)", velocity, maxDriveVelocity);
-                        robot.dashboard.displayPrintf(
-                            lineNum++, "Drive Accel: (%.1f/%.1f)", acceleration, maxDriveAcceleration);
-                        robot.dashboard.displayPrintf(
-                            lineNum++, "Drive Decel: (%.1f/%.1f)", deceleration, maxDriveDeceleration);
-                        robot.dashboard.displayPrintf(
-                            lineNum++, "Turn Vel: (%.1f/%.1f)", velPose.angle, maxTurnVelocity);
-                    }
-                }
-                break;
-
-            case XTimedDrive:
-            case YTimedDrive:
-                if (slowPeriodicLoop && robot.robotBase != null)
-                {
-                    robot.dashboard.displayPrintf(
-                        lineNum++, "RobotPose=%s", robot.robotBase.driveBase.getFieldPosition());
-                    robot.dashboard.displayPrintf(
-                        lineNum++, "rawEnc=fl:%.0f,fr:%.0f,bl:%.0f,br:%.0f",
-                        robot.robotBase.driveMotors[MotorIndex.FrontLeft.value].getPosition(),
-                        robot.robotBase.driveMotors[MotorIndex.FrontRight.value].getPosition(),
-                        robot.robotBase.driveMotors[MotorIndex.BackLeft.value].getPosition(),
-                        robot.robotBase.driveMotors[MotorIndex.BackRight.value].getPosition());
-                }
-                break;
-
-            case TuneDriveBasePid:
-                if (robot.robotBase != null && robot.robotBase.purePursuitDrive != null)
-                {
-                    robot.dashboard.putNumber(
-                        DBKEY_ROBOT_VEL, robot.robotBase.purePursuitDrive.getPathRobotVelocity());
-                    robot.dashboard.putNumber(
-                        DBKEY_TARGET_VEL, robot.robotBase.purePursuitDrive.getPathTargetVelocity());
-                    robot.dashboard.putNumber(
-                        DBKEY_ROBOT_POS, robot.robotBase.purePursuitDrive.getPathRelativePosition());
-                    robot.dashboard.putNumber(
-                        DBKEY_TARGET_POS, robot.robotBase.purePursuitDrive.getPathPositionTarget());
-                }
-                // Intentionally falling through.
-            case PurePursuitDrive:
-            case PidDrive:
-                if (robot.robotBase != null && slowPeriodicLoop)
-                {
-                    TrcPidController xPidCtrl = null, yPidCtrl = null, turnPidCtrl = null;
-
-                    if ((test == Test.PurePursuitDrive || test == Test.TuneDriveBasePid) &&
-                        robot.robotBase.purePursuitDrive != null)
-                    {
-                        xPidCtrl = robot.robotBase.purePursuitDrive.getXPosPidCtrl();
-                        yPidCtrl = robot.robotBase.purePursuitDrive.getYPosPidCtrl();
-                        turnPidCtrl = robot.robotBase.purePursuitDrive.getTurnPidCtrl();
-                    }
-                    else if (test == Test.PidDrive && robot.robotBase.pidDrive != null)
-                    {
-                        xPidCtrl = robot.robotBase.pidDrive.getXPidCtrl();
-                        yPidCtrl = robot.robotBase.pidDrive.getYPidCtrl();
-                        turnPidCtrl = robot.robotBase.pidDrive.getTurnPidCtrl();
-                    }
-
-                    robot.dashboard.displayPrintf(
-                        lineNum++, "RobotPose=%s", robot.robotBase.driveBase.getFieldPosition());
-                    if (xPidCtrl != null)
-                    {
-                        xPidCtrl.displayPidInfo(lineNum);
-                        lineNum += 2;
-                    }
-                    if (yPidCtrl != null)
-                    {
-                        yPidCtrl.displayPidInfo(lineNum);
-                        lineNum += 2;
-                    }
-                    if (turnPidCtrl != null)
-                    {
-                        turnPidCtrl.displayPidInfo(lineNum);
-                        lineNum += 2;
-                    }
-                }
-                break;
-
-            case VisionTest:
-                if (robot.vision != null && slowPeriodicLoop)
-                {
-                    lineNum = robot.vision.updateStatus(lineNum, true);
-                }
-                break;
-
-            case SwerveCalibration:
-                if (robot.robotBase != null && robot.robotBase instanceof FrcSwerveBase && slowPeriodicLoop)
-                {
-                    FrcSwerveBase swerveBase = (FrcSwerveBase) robot.robotBase;
-                    swerveBase.runSteeringCalibration();
-                    swerveBase.displaySteerZeroCalibration(lineNum);
-                }
-                break;
-
-            case TuneShootTable:
-                if (robot.vision != null && slowPeriodicLoop)
-                {
-                    TrcPose2D targetPose = robot.getShooterToTargetPose();
-                    if (targetPose != null)
-                    {
-                        robot.dashboard.putNumber(
-                            DBKEY_SHOOT_DISTANCE, Math.hypot(targetPose.x, targetPose.y));
-                    }
-                }
+            case TUNE_SUBSYSTEM:
+                TrcSubsystem.updateTuneGraph();
                 break;
 
             default:
                 break;
         }
-        //
-        // Call super.runPeriodic only if you need TeleOp control of the robot for some tests.
-        //
-        if (test == Test.SubsystemsTest || test == Test.TuneSubsystem || test == Test.TuneShootTable ||
-            test == Test.VisionTest || test == Test.DriveSpeedTest)
-        {
-            super.periodic(elapsedTime, true);
-        }
 
-        if (loopPerfTimer != null)
+        if (slowPeriodicLoop)
         {
-            loopPerfTimer.recordPeriodTime();
-            robot.dashboard.displayPrintf(
-                14, "Period: %.3f(%.3f/%.3f)",
-                loopPerfTimer.getAverageElapsedTime(), loopPerfTimer.getMinElapsedTime(),
-                loopPerfTimer.getMaxElapsedTime());
+            switch (test)
+            {
+                case TUNE_SUBSYSTEM:
+                    lineNum = robot.robotDriveBase.displayTuneStatus(lineNum);
+                    lineNum = TrcSubsystem.displayCharacterizationStatus(lineNum);
+                    break;
+
+                case DRIVE_SPEED_TEST:
+                    if (testCommand != null)
+                    {
+                        lineNum = ((CmdDriveSpeedTest) testCommand).displayStatus(lineNum);
+                    }
+                    break;
+
+                case X_TIMED_DRIVE:
+                case Y_TIMED_DRIVE:
+                    if (robot.robotBase != null)
+                    {
+                        double totalEnc = 0.0;
+
+                        for (TrcMotor driveMotor: robot.robotBase.driveMotors)
+                        {
+                            double enc = Math.abs(driveMotor.getMotorPosition());
+
+                            totalEnc += enc;
+                            robot.dashboard.displayPrintf(lineNum++, "%s.Enc=%f", driveMotor, enc);
+                        }
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "EncAverage=%f", totalEnc / robot.robotBase.driveMotors.length);
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "RobotPose=%s", robot.robotBase.driveBase.getFieldPosition());
+                    }
+                    break;
+
+                case PP_DRIVE:
+                case PID_DRIVE:
+                    if (robot.robotBase != null)
+                    {
+                        TrcPidController xPidCtrl = null, yPidCtrl = null, turnPidCtrl = null;
+
+                        if (test == Test.PP_DRIVE && robot.robotBase.purePursuitDrive != null)
+                        {
+                            xPidCtrl = robot.robotBase.purePursuitDrive.getXPosPidCtrl();
+                            yPidCtrl = robot.robotBase.purePursuitDrive.getYPosPidCtrl();
+                            turnPidCtrl = robot.robotBase.purePursuitDrive.getTurnPidCtrl();
+                        }
+                        else if (test == Test.PID_DRIVE && robot.robotBase.pidDrive != null)
+                        {
+                            xPidCtrl = robot.robotBase.pidDrive.getXPidCtrl();
+                            yPidCtrl = robot.robotBase.pidDrive.getYPidCtrl();
+                            turnPidCtrl = robot.robotBase.pidDrive.getTurnPidCtrl();
+                        }
+
+                        robot.dashboard.displayPrintf(
+                            lineNum++, "RobotPose=%s", robot.robotBase.driveBase.getFieldPosition());
+                        if (xPidCtrl != null)
+                        {
+                            xPidCtrl.displayPidInfo(lineNum);
+                            lineNum += 2;
+                        }
+                        if (yPidCtrl != null)
+                        {
+                            yPidCtrl.displayPidInfo(lineNum);
+                            lineNum += 2;
+                        }
+                        if (turnPidCtrl != null)
+                        {
+                            turnPidCtrl.displayPidInfo(lineNum);
+                            lineNum += 2;
+                        }
+                    }
+                    break;
+
+                case VISION_TEST:
+                    lineNum = doVisionTest(lineNum);
+                    break;
+
+                default:
+                    break;
+            }
         }
     }   //periodic
 
     //
-    // Overriding ButtonEvent here if necessary.
+    // Gamepad handlers of the tests.
     //
 
     /**
-     * This method is called when driver gamepad button event is detected.
+     * This method moves or stops the tune item named on the dashboard. Moving it first applies the tune parameters on
+     * the dashboard.
      *
-     * @param button specifies the button that generates the event.
-     * @param pressed specifies true if the button is pressed, false otherwise.
+     * @param action specifies what to do with it.
      */
-    @Override
-    protected void driverButtonEvent(FrcXboxController.ButtonType button, boolean pressed)
+    public void tuneSubsystem(TuneAction action)
     {
-        boolean passToTeleOp = true;
-        Test test = testChoices.getTest();
-        String tuneSubsystemName = null;
-        //
-        // In addition to or instead of the gamepad controls handled by FtcTeleOp, we can add to or override the
-        // FtcTeleOp gamepad actions.
-        //
-        if (traceButtonEvents)
-        {
-            robot.globalTracer.traceInfo(moduleName, "##### button=" + button + ", pressed=" + pressed);
-        }
-        robot.dashboard.displayPrintf(15, "Driver: " + button + "=" + (pressed? "pressed": "released"));
-        switch (button)
-        {
-            case A:
-                if (test == Test.TuneShootTable && robot.shooterSubsystem != null)
-                {
-                    if (pressed)
-                    {
-                        if (robot.shooter.isActive())
-                        {
-                            if (robot.shooter.shooterMotor1.isVelocityOnTarget())
-                            {
-                                // Shooter is ready, go shoot.
-                                robot.shooterSubsystem.shoot(moduleName, null, null);
-                            }
-                            else
-                            {
-                                robot.globalTracer.traceInfo(moduleName, "Shooter not up to speed yet.");
-                            }
-                        }
-                        else
-                        {
-                            AimInfo aimInfo = new AimInfo(
-                                dashboard.getNumber(DBKEY_SHOOT_VELOCITY, 0.0), null,
-                                robot.shooter.panMotor != null? dashboard.getNumber(DBKEY_SHOOT_PAN_POS, 0.0): null,
-                                robot.shooter.tiltMotor != null? dashboard.getNumber(DBKEY_SHOOT_TILT_POS, 0.0): null);
-                            robot.shooter.aimShooter(moduleName, aimInfo);
-                            robot.globalTracer.traceInfo(
-                                moduleName, "Shooter is not active, start it up and aim.");
-                        }
-                    }
-                    passToTeleOp = false;
-                }
-                break;
+        // Stop the item that was moved, not the one on the dashboard: the name may have been changed since.
+        String tuneItemName =
+            action == TuneAction.Stop? TrcSubsystem.getTuneItemName(): testChoices.getSubsystemName();
 
-            case B:
-            case X:
-            case Y:
-            case LeftBumper:
-            case RightBumper:
-                break;
-
-            case DpadUp:
-                if (test == Test.TuneSubsystem)
-                {
-                    if (pressed)
-                    {
-                        tuneSubsystemName = testChoices.getSubsystemName();
-                        TrcSubsystem.performTuneSubsystemAction(
-                            TrcSubsystem.TuneAction.SetNextTuneTargetUp, tuneSubsystemName);
-                        robot.globalTracer.traceInfo(
-                            moduleName, ">>>>> SetTuneTargetUp: " + tuneSubsystemName);
-                    }
-                    passToTeleOp = false;
-                }
-                break;
-
-            case DpadDown:
-                if (test == Test.TuneSubsystem)
-                {
-                    if (pressed)
-                    {
-                        tuneSubsystemName = testChoices.getSubsystemName();
-                        TrcSubsystem.performTuneSubsystemAction(
-                            TrcSubsystem.TuneAction.SetNextTuneTargetDown, tuneSubsystemName);
-                        robot.globalTracer.traceInfo(
-                            moduleName, ">>>>> SetTuneTargetDown: " + tuneSubsystemName);
-                    }
-                    passToTeleOp = false;
-                }
-                break;
-
-            case DpadLeft:
-            case DpadRight:
-            case Back:
-                break;
-
-            case Start:
-                if (test == Test.TuneSubsystem)
-                {
-                    if (pressed)
-                    {
-                        tuneSubsystemName = testChoices.getSubsystemName();
-                        if (driverAltFunc)
-                        {
-                            TrcSubsystem.updateSubsystemParamsToDashboard(tuneSubsystemName);
-                            robot.globalTracer.traceInfo(
-                                moduleName,
-                                ">>>>> Update Dashboard with subsystem tune params.");
-                        }
-                        else
-                        {
-                            TrcSubsystem.updateSubsystemParamsFromDashboard(tuneSubsystemName);
-                            robot.globalTracer.traceInfo(
-                                moduleName,
-                                ">>>>> Update subsystem tune params from Dashboard and Start subsystem tuning.");
-                        }
-                    }
-                    passToTeleOp = false;
-                }
-                else if (test == Test.TuneDriveBasePid)
-                {
-                    if (robot.robotBase != null && robot.robotBase.purePursuitDrive != null)
-                    {
-                        if (pressed)
-                        {
-                            if (!tuneDriveAtEndPoint)
-                            {
-                                // At starting point.
-                                robot.robotBase.driveBase.resetOdometry();
-                                tuneDriveStartPoint = robot.robotBase.driveBase.getFieldPosition();
-                                tuneDriveEndPoint = tuneDriveStartPoint.addRelativePose(
-                                    new TrcPose2D(
-                                        testChoices.getDriveXTarget()*12.0,
-                                        testChoices.getDriveYTarget()*12.0,
-                                        testChoices.getTurnTarget()));
-                            }
-
-                            // Update PurePursuit PID controllers from Dashboard.
-                            robot.robotBase.purePursuitDrive.setXPositionPidCoefficients(
-                                testChoices.getDriveXPidCoefficients());
-                            robot.robotBase.purePursuitDrive.setYPositionPidCoefficients(
-                                testChoices.getDriveYPidCoefficients());
-                            robot.robotBase.purePursuitDrive.setTurnPidCoefficients(
-                                testChoices.getTurnPidCoefficients());
-                            robot.robotBase.purePursuitDrive.setVelocityPidCoefficients(
-                                testChoices.getVelPidCoefficients());
-                            robot.robotBase.purePursuitDrive.setMoveOutputLimit(testChoices.getDrivePower());
-                            robot.robotBase.purePursuitDrive.setRotOutputLimit(testChoices.getTurnPower());
-
-                            TrcPose2D drivePoint = tuneDriveAtEndPoint? tuneDriveStartPoint: tuneDriveEndPoint;
-                            robot.robotBase.purePursuitDrive.start(
-                                false,
-                                testChoices.getMaxVelocity(),
-                                testChoices.getMaxAcceleration(),
-                                testChoices.getMaxDeceleration(),
-                                null, drivePoint);
-                            robot.globalTracer.traceInfo(moduleName, ">>>>> Pid Drive to ", drivePoint);
-                            tuneDriveAtEndPoint = !tuneDriveAtEndPoint;
-                        }
-                        else
-                        {
-                            robot.robotBase.purePursuitDrive.cancel();
-                        }
-                        passToTeleOp = false;
-                    }
-                }
-                else if (test == Test.TuneShootTable)
-                {
-                    if (robot.shooterSubsystem != null)
-                    {
-                        if (pressed)
-                        {
-                            if (!driverAltFunc)
-                            {
-                                // Update shooter velocity, pan, tilt and start it up to aim.
-                                AimInfo aimInfo = new AimInfo(
-                                    dashboard.getNumber(DBKEY_SHOOT_VELOCITY, 0.0), null,
-                                    robot.shooter.panMotor != null?
-                                        dashboard.getNumber(DBKEY_SHOOT_PAN_POS, 0.0): null,
-                                    robot.shooter.tiltMotor != null?
-                                        dashboard.getNumber(DBKEY_SHOOT_TILT_POS, 0.0): null);
-                                robot.shooter.aimShooter(moduleName, aimInfo);
-                            }
-                            else
-                            {
-                                // Shutdown shooter.
-                                robot.shooter.cancel(moduleName);
-                            }
-                        }
-                        passToTeleOp = false;
-                    }
-                }
-                break;
-
-            default:
-                break;
-        }
-        //
-        // If the button event was not processed by this method, pass it back to TeleOp.
-        //
-        if (passToTeleOp)
-        {
-            super.driverButtonEvent(button, pressed);
-        }
-    }   //driverButtonEvent
+        robot.globalTracer.traceInfo(moduleName, ">>>>> Tune %s: %s", tuneItemName, action);
+        TrcSubsystem.performTuneAction(action, tuneItemName);
+    }   //tuneSubsystem
 
     /**
-     * This method is called when operator gamepad button event is detected.
-     *
-     * @param button specifies the button that generates the event.
-     * @param pressed specifies true if the button is pressed, false otherwise.
+     * This method shows the parameters of the subsystem that is being tuned on the dashboard.
      */
-    @Override
-    protected void operatorButtonEvent(FrcXboxController.ButtonType button, boolean pressed)
+    public void loadTuneParams()
     {
-        boolean passToTeleOp = true;
-        //
-        // In addition to or instead of the gamepad controls handled by FtcTeleOp, we can add to or override the
-        // FtcTeleOp gamepad actions.
-        //
-        if (traceButtonEvents)
+        robot.globalTracer.traceInfo(moduleName, ">>>>> Load tune parameters of subsystem in test.");
+        TrcSubsystem.loadTuneParams(testChoices.getSubsystemName());
+    }   //loadTuneParams
+
+    //
+    // Implement tests.
+    //
+
+    /**
+     * This method calls vision code to detect target objects and display their info.
+     *
+     * @param lineNum specifies the starting line number to print the detected objects.
+     * @return next available line number.
+     */
+    private int doVisionTest(int lineNum)
+    {
+        if (robot.vision != null)
         {
-            robot.globalTracer.traceInfo(moduleName, "##### button=" + button + ", pressed=" + pressed);
+            // A pipeline selected on the dashboard takes effect right away.
+            robot.vision.fetchPipelines();
+            lineNum = robot.vision.updateStatus(lineNum, true);
         }
-        robot.dashboard.displayPrintf(15, "Operator: " + button + "=" + (pressed? "pressed": "released"));
-        switch (button)
-        {
-            case A:
-            case B:
-            case X:
-            case Y:
-            case LeftBumper:
-            case RightBumper:
-            case DpadUp:
-            case DpadDown:
-            case DpadLeft:
-            case DpadRight:
-            case Back:
-            case Start:
-            default:
-                break;
-        }
-        //
-        // If the button event was not processed by this method, pass it back to TeleOp.
-        //
-        if (passToTeleOp)
-        {
-            super.operatorButtonEvent(button, pressed);
-        }
-    }   //operatorButtonEvent
+
+        return lineNum;
+    }   //doVisionTest
 
 }   //class FrcTest

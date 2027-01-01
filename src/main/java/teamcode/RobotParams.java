@@ -15,21 +15,26 @@
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
  * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
  * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHEPIXYRWISE, ARISING FROM,
  * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  * SOFTWARE.
  */
 
 package teamcode;
 
-import edu.wpi.first.wpilibj.PowerDistribution.ModuleType;
-import frclib.robotcore.FrcField;
+import org.wpilib.fields.Fields;
+import org.wpilib.system.Filesystem;
+
+import teamcode.gamepadprofiles.DefaultProfile;
+import teamcode.subsystems.DriveBase;
 import teamcode.subsystems.DriveBase.RobotType;
-import trclib.pathdrive.TrcPose2D;
+import trclib.drivebase.TrcDriveBase;
+import trclib.pathdrive.TrcPose2d;
 import trclib.robotcore.TrcDbgTrace;
+import trclib.robotcore.TrcField;
 
 /**
- * This class contains robot constants and parameters.
+ * This class contains robot and subsystem constants and parameters.
  */
 public class RobotParams
 {
@@ -41,20 +46,14 @@ public class RobotParams
      */
     public static class Preferences
     {
-        private static final String DBKEY_PREFIX                = "Preferences/";
-        public static final String DBKEY_COMMSTATUS_MONITOR     = DBKEY_PREFIX + "CommStatusMonitor";   //Boolean
-        public static final String DBKEY_SUBSYSTEM_ZEROCAL      = DBKEY_PREFIX + "SubsystemZeroCal";    //Boolean
-        public static final String DBKEY_UPDATE_DASHBOARD       = DBKEY_PREFIX + "UpdateDashboard";     //Boolean
-
         // Global config
         public static final RobotType robotType                 = RobotType.SwerveRobot;
         public static final boolean inCompetition               = false;
         public static final boolean hybridMode                  = false;
         public static final boolean useTraceLog                 = true;
-        public static final boolean useLoopPerformanceMonitor   = true;
-        public static final boolean useCommStatusMonitor        = false;
+        // Data log: the subsystem data of each mode in a wpilog file next to the trace log, for AdvantageScope.
+        public static final boolean useDataLog                  = true;
         // Sensors and Indicators
-        public static final boolean usePdp                      = false;
         public static final boolean usePressureSensor           = false;
         // Driver feedback
         // Status Update: Dashboard Update may affect robot loop time, don't do it when in competition.
@@ -62,35 +61,30 @@ public class RobotParams
         public static final boolean useLED                      = false;
         public static final boolean useRumble                   = false;
         public static final boolean hasDriverGameController     = true;
-        public static final boolean hasOperatorGameController   = false;
+        public static final boolean hasOperatorGameController   = true;
+        // Gamepad profiles selected at the start (see gamepadprofiles), the dashboard can select others.
+        public static final String driverId                     = DefaultProfile.ID;
+        public static final String operatorId                   = DefaultProfile.ID;
         // Vision
         public static final boolean useVision                   = false;
-        public static final boolean showCameraStream            = false;
-        public static final boolean visionRelocalizeEnabled     = true;
-        public static final boolean useWpiLibPoseEstimator      = true;
-        // Subsystem Switches
+        public static final boolean showVisionStatus            = !inCompetition;
+        public static final boolean usePhotonVision             = true;
+        public static final boolean useStreamCamera             = false;
+        public static final boolean visionLocalizationEnabled   = true;
+        // Master switches for Subsystems
         public static final boolean useSubsystems               = true;
+        public static final boolean showSubsystemStatus         = true;
         public static final boolean zeroCalSubsystems           = false;
         public static final String testSubsystemName            = null;
         // Drive Base Subsystem
         public static final boolean useDriveBase                = false;
+        public static final boolean debugDriveBase              = false;
+        public static final boolean debugPidDrive               = false;
+        public static final boolean showDriveGraph              = false;
+        public static final boolean showDrivePower              = false;
         public static final boolean useGyroAssist               = false;
         // Other Subsystems
-        public static final boolean useMotorArm                 = false;
-        public static final boolean useCrServoArm               = false;
-        public static final boolean useTelescopeArm             = false;
-        public static final boolean useElevator                 = false;
-        public static final boolean useTurret                   = false;
-        public static final boolean useIntake                   = false;
-        public static final boolean useShooter                  = false;
-        public static final boolean useDiffyWrist               = false;
-        public static final boolean useServoWrist               = false;
-        public static final boolean useServoExtender            = false;
-        public static final boolean useServoClaw                = false;
-        public static final boolean useLatch                    = false;
         // Auto Tasks
-        public static final boolean useAutoShoot                = false;
-        public static final boolean useAutoPickup               = false;
     }   //class Preferences
 
     /**
@@ -102,9 +96,10 @@ public class RobotParams
         public static final int XBOX_DRIVER_CONTROLLER          = 0;
         public static final int XBOX_OPERATOR_CONTROLLER        = 1;
         // CAN Bus Names
+        // CAN bus of the devices created without a CAN bus name. It must be a SystemCore CAN port (can_s0 to can_s4).
+        public static final String CANBUS_DEFAULT               = "can_s0";
         public static final String CANBUS_CANIVORE              = "CANivore_CanBus";
         // CAN IDs.
-        public static final int CANID_PDP                       = 1;
         public static final int CANID_PCM                       = 2;
         public static final int CANID_PIGEON2                   = 10;
         // Drive Motor CAN IDs.
@@ -136,16 +131,6 @@ public class RobotParams
         // Relay channels.
 
         // Pneumatic channels.
-
-        // PDP Channels.
-        // Drive Base PDP Channels.
-        public static final ModuleType PDP_MODULE_TYPE          = ModuleType.kRev;
-
-        public static final double BATTERY_CAPACITY_WATT_HOUR   = 18.0*12.0;
-
-        // Ultrasonic sensors.
-        // public static final double SONAR_INCHES_PER_VOLT        = 1.0/0.0098; //9.8mV per inch
-        // public static final double SONAR_ERROR_THRESHOLD        = 50.0; //value should not jump 50-in per time slice.
     }   //class HwConfig
 
     /**
@@ -154,15 +139,43 @@ public class RobotParams
     public static class Robot
     {
         public static final String VOL_PATH                     = "/u";
-        public static final String DEF_VOL_PATH                 = "/home/lvuser";
+        public static final String DEF_VOL_PATH                 = Filesystem.getOperatingDirectory().getPath();
         public static final String TEAM_FOLDER_NAME             = "/trc492";
-        public static String teamFolderPath                     = VOL_PATH + TEAM_FOLDER_NAME;
-        public static final String LOG_FOLDER_NAME              = "/tracelogs";
         public static final String STEER_ZERO_CAL_FILE_NAME     = "/SteerZeroCalibration.txt";
-        public static final String FIELD_ZERO_CAL_FILE_NAME     = "/FieldZeroCalibration.txt";
-        public static final String ROBOT_CODEBASE               = "2026Robot";
-        public static final double ROBOT_WIDTH                  = 34.0;
-        public static final double ROBOT_LENGTH                 = 34.0;
+        public static final TrcDriveBase.BaseParams baseParams  = getRobotBaseParams();
+
+        /**
+         * This method returns the drive base parameters of the selected robot type, including the robot dimensions.
+         *
+         * @return selected drive base parameters.
+         */
+        private static TrcDriveBase.BaseParams getRobotBaseParams()
+        {
+            TrcDriveBase.BaseParams baseParams;
+
+            switch (Preferences.robotType)
+            {
+                case SwerveRobot:
+                    baseParams = DriveBase.SwerveRobotInfo.baseParams;
+                    break;
+
+                case MecanumRobot:
+                    baseParams = DriveBase.MecanumRobotInfo.baseParams;
+                    break;
+
+                case DifferentialRobot:
+                    baseParams = DriveBase.DifferentialRobotInfo.baseParams;
+                    break;
+
+                case VisionOnly:
+                default:
+                    // Empty parameters, so that code that uses them doesn't get a null pointer.
+                    baseParams = new TrcDriveBase.BaseParams();
+                    break;
+            }
+
+            return baseParams;
+        }   //getRobotBaseParams
     }   //class Robot
 
     /**
@@ -171,60 +184,64 @@ public class RobotParams
     public static class Game
     {
         //
-        // Game elapsed times.
+        // Game time.
         //
         public static final double AUTONOMOUS_PERIOD            = 15.0;     // in seconds
         public static final double TELEOP_PERIOD                = 135.0;    // in seconds
         public static final double ENDGAME_THRESHOLD            = 20.0;     // in seconds
         //
-        // Field configuration and dimensions in inches.
+        // Field configuration and dimensions in inches. Field poses are measured from the center of the field: X is
+        // toward the blue alliance wall, Y is to the left of it. A red driver looks along X, so heading 0 is straight
+        // ahead for red. All poses here are written for RED, Robot converts them for BLUE (adjustPoseByAlliance and
+        // adjustPathByAlliance).
         //
+        // Change it to the field of this season's game.
+        public static final Fields FIELD                        = Fields.FRC_2026_REBUILT_WELDED;
         public static final boolean mirroredField               = false;
-        public static final double fieldWidth                   = FrcField.getFieldWidth();     //317.69
-        public static final double fieldLength                  = FrcField.getFieldLength();    //651.22
-        public static final double halfFieldWidth               = fieldWidth / 2.0;             //158.845
-        public static final double halfFieldLength              = fieldLength / 2.0;            //325.61
+        public static final double fieldWidth                   = TrcField.getFieldWidth();
+        public static final double fieldLength                  = TrcField.getFieldLength();
+        public static final double halfFieldWidth               = fieldWidth / 2.0;
+        public static final double halfFieldLength              = fieldLength / 2.0;
         //
-        // AprilTag locations.
+        // AprilTag Poses
         //
-        private static TrcPose2D[] getAprilTagFieldPoses()
+        private static TrcPose2d[] getAprilTagFieldPoses()
         {
-            TrcPose2D[] poses = new TrcPose2D[32];
+            // Tag IDs start at 1. The entry of an ID that the field doesn't have is null.
+            int maxId = TrcField.getField().getTags().stream().mapToInt(tag -> tag.getID()).max().orElse(0);
+            TrcPose2d[] poses = new TrcPose2d[maxId];
 
             for (int i = 0; i < poses.length; i++)
             {
-                poses[i] = FrcField.getAprilTagFieldPose(i + 1);
+                poses[i] = TrcField.getAprilTagFieldPose(i + 1);
                 TrcDbgTrace.globalTraceDebug("AprilTagPoses", "[%d] %s", i, poses[i]);
             }
 
             return poses;
         }   //getAprilTagFieldPoses
 
-        public static final TrcPose2D[] aprilTagFieldPoses      = getAprilTagFieldPoses();
+        public static final TrcPose2d[] aprilTagFieldPoses      = getAprilTagFieldPoses();
         //
-        // Robot starting locations.
+        // Robot starting positions: the front of the robot touches the red alliance wall. Position 1 is on the driver's
+        // right side.
         //
-        public static final double STARTPOS_BLUE_Y              = Robot.ROBOT_LENGTH / 2.0;
-        public static final double STARTPOS_RED_Y               = Game.fieldLength - STARTPOS_BLUE_Y;
-        public static final double STARTPOS_1_X                 = -42.19;
-        public static final double STARTPOS_2_X                 = -108.19;
-        public static final double STARTPOS_3_X                 = -174.19;
-        public static final TrcPose2D STARTPOS_BLUE_1           = new TrcPose2D(STARTPOS_1_X, STARTPOS_BLUE_Y, 180.0);
-        public static final TrcPose2D STARTPOS_BLUE_2           = new TrcPose2D(STARTPOS_2_X, STARTPOS_BLUE_Y, 180.0);
-        public static final TrcPose2D STARTPOS_BLUE_3           = new TrcPose2D(STARTPOS_3_X, STARTPOS_BLUE_Y, 180.0);
-        public static final TrcPose2D STARTPOS_RED_1            = new TrcPose2D(STARTPOS_1_X, STARTPOS_RED_Y, 0.0);
-        public static final TrcPose2D STARTPOS_RED_2            = new TrcPose2D(STARTPOS_2_X, STARTPOS_RED_Y, 0.0);
-        public static final TrcPose2D STARTPOS_RED_3            = new TrcPose2D(STARTPOS_3_X, STARTPOS_RED_Y, 0.0);
-        public static final TrcPose2D[] startPoses              =
+        public static final double STARTPOS_RED_X               = -halfFieldLength + Robot.baseParams.robotLength/2.0;
+        public static final double STARTPOS_1_Y                 = -halfFieldWidth + 42.19;
+        public static final double STARTPOS_2_Y                 = -halfFieldWidth + 108.19;
+        public static final double STARTPOS_3_Y                 = -halfFieldWidth + 174.19;
+        public static final TrcPose2d STARTPOS_RED_1            =
+            new TrcPose2d(STARTPOS_RED_X, STARTPOS_1_Y, 180.0);
+        public static final TrcPose2d STARTPOS_RED_2            =
+            new TrcPose2d(STARTPOS_RED_X, STARTPOS_2_Y, 180.0);
+        public static final TrcPose2d STARTPOS_RED_3            =
+            new TrcPose2d(STARTPOS_RED_X, STARTPOS_3_Y, 180.0);
+        public static final TrcPose2d[] startPoses              =
         {
-            STARTPOS_BLUE_1, STARTPOS_BLUE_2, STARTPOS_BLUE_3
+            STARTPOS_RED_1, STARTPOS_RED_2, STARTPOS_RED_3
         };
         //
         // Game element locations.
         //
-        public static final TrcPose2D BLUE_PICKUP_POSE          = new TrcPose2D(-60.0, 100.0, 0.0);
-        public static final TrcPose2D RED_GOAL_POSE             = new TrcPose2D(-158.845, 469.11, 0.0);
-        public static final TrcPose2D BLUE_GOAL_POSE            = new TrcPose2D(-158.845, 182.11, 0.0);
     }   //class Game
 
 }   //class RobotParams

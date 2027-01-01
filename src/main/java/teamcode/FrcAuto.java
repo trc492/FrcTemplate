@@ -8,8 +8,8 @@
  * copies of the Software, and to permit persons to whom the Software is
  * furnished to do so, subject to the following conditions:
  *
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
  *
  * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
  * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
@@ -22,16 +22,20 @@
 
 package teamcode;
 
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+
 import frclib.driverio.FrcChoiceMenu;
 import frclib.driverio.FrcDashboard;
-import frclib.driverio.FrcMatchInfo;
-import teamcode.autocommands.CmdAutoStartPos1;
+import frclib.robotcore.FrcRobot;
+import teamcode.autocommands.CmdAuto;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
 import trclib.command.CmdTimedDrive;
-import trclib.pathdrive.TrcPose2D;
+import trclib.pathdrive.TrcPose2d;
+import trclib.pathdrive.TrcPurePursuitDrive;
+import trclib.robotcore.TrcCommand;
 import trclib.robotcore.TrcRobot;
 import trclib.robotcore.TrcRobot.RunMode;
 
@@ -40,33 +44,25 @@ import trclib.robotcore.TrcRobot.RunMode;
  */
 public class FrcAuto implements TrcRobot.RobotMode
 {
-    private static final String DBKEY_PREFIX            = "Auto/";
-    private static final String DBKEY_ALLIANCE          = DBKEY_PREFIX + "Alliance";                //Choices
-    private static final String DBKEY_START_POS         = DBKEY_PREFIX + "StartPos";                //Choices
-    private static final String DBKEY_STRATEGY          = DBKEY_PREFIX + "Strategy";                //Choices
-    private static final String DBKEY_START_DELAY       = DBKEY_PREFIX + "StartDelay";              //Number
-    private static final String DBKEY_PP_DRIVE_PATH     = DBKEY_PREFIX + "PurePursuitDrivePath";    //Choices 
-    private static final String DBKEY_X_DRIVE_TARGET    = DBKEY_PREFIX + "XDriveTarget";            //Number
-    private static final String DBKEY_Y_DRIVE_TARGET    = DBKEY_PREFIX + "YDriveTarget";            //Number
-    private static final String DBKEY_TURN_TARGET       = DBKEY_PREFIX + "TurnTarget";              //Number
-    private static final String DBKEY_DRIVE_POWER       = DBKEY_PREFIX + "DrivePower";              //Number
-    private static final String DBKEY_TURN_POWER        = DBKEY_PREFIX + "TurnPower";               //Number
-    private static final String DBKEY_TIMED_DRIVE_POWER = DBKEY_PREFIX + "TimedDrivePower";         //Number
-    private static final String DBKEY_TIMED_DRIVE_TIME  = DBKEY_PREFIX + "TimedDriveTime";          //Number
-    private static final String DBKEY_PP_PATHFILE       = DBKEY_PREFIX + "PurePursuitPathFile";     //String
-    // Game specific choices.
-    private static final String DBKEY_USE_VISION        = DBKEY_PREFIX + "UseVision";               //Boolean
-    private static final String DBKEY_SCORE_PRELOAD     = DBKEY_PREFIX + "ScorePreload";            //Boolean
-
-    public static final String DBKEY_CHOICES_REFRESH    = DBKEY_PREFIX + "ChoicesRefresh";  //Boolean
+    private static final String moduleName = FrcAuto.class.getSimpleName();
     //
     // Auto choices enums.
     //
+    public enum AutoStrategy
+    {
+        AUTO,
+        PP_DRIVE,
+        PID_DRIVE,
+        TIMED_DRIVE,
+        HYBRID_MODE_AUTO,
+        DO_NOTHING
+    }   //enum AutoStrategy
+
     public enum AutoStartPos
     {
-        StartPos1(0),
-        StartPos2(1),
-        StartPos3(2);
+        START_POS_1(0),
+        START_POS_2(1),
+        START_POS_3(2);
         // The value can be used as index into arrays if necessary.
         public int value;
         AutoStartPos(int value)
@@ -75,159 +71,139 @@ public class FrcAuto implements TrcRobot.RobotMode
         }   //AutoStartPos
     }   //enum AutoStartPos
 
-    public enum AutoStrategy
-    {
-        StartPos1Auto,
-        PurePursuitDrive,
-        PidDrive,
-        TimedDrive,
-        HybridModeAuto,
-        DoNothing
-    }   //enum AutoStrategy
-
-    public enum PurePursuitDrivePath
-    {
-        Path1,
-        Path2
-    }   //enum PurePursuitDrivePath
-
     /**
-     * This class stores the autonomous menu choices.
+     * This class encapsulates all user choices for autonomous mode from the smart dashboard.
+     *
+     * To add an autonomous choice, follow the steps below:
+     * 1. Add a DBKEY string constant.
+     * 2. If the choice is a choice menu, create a FrcChoiceMenu variable for it, create the enum type if necessary,
+     *    add code to create the FrcChoiceMenu object and add choices to it.
+     * 3. Publish the new choice to the Dashboard (refreshKey) with its default value if necessary.
+     * 4. Add a getter method for the new choice.
+     * 5. Add an entry of the new choice to the toString method.
      */
     public static class AutoChoices
     {
-        private final FrcDashboard dashboard;
+        private final FrcDashboard dashboard = FrcDashboard.getInstance();
         // Choice menus
-        private final FrcChoiceMenu<DriverStation.Alliance> allianceMenu;
-        private final FrcChoiceMenu<AutoStartPos> startPosMenu;
-        private final FrcChoiceMenu<AutoStrategy> strategyMenu;
-        private final FrcChoiceMenu<PurePursuitDrivePath> ppDrivePathMenu;
-        // Standard auto choices.
+        private final FrcChoiceMenu<Alliance> allianceMenu;
+        private final FrcChoiceMenu<AutoStrategy> autoStrategyMenu;
+        private final FrcChoiceMenu<AutoStartPos> autoStartPosMenu;
+
         public Alliance alliance;
-        public AutoStartPos startPos;
         public AutoStrategy strategy;
+        public AutoStartPos startPos;
         public double startDelay;
+
+        public String pathFile;
         public double xDriveDistance;
         public double yDriveDistance;
         public double turnAngle;
+        public double driveTime;
         public double drivePower;
         public double turnPower;
-        public double timedDrivePower;
-        public double timedDriveTime;
-        public String purePursuitPathFile;
-        // Game specific choices.
-        public boolean useVision;
-        public boolean scorePreload;
 
+        /**
+         * Constructor: Creates an instance of the object and publishes the choices on the dashboard.
+         */
         public AutoChoices()
         {
-            this.dashboard = FrcDashboard.getInstance();
             //
-            // Create choice menus.
+            // Create autonomous mode specific choice menus.
             //
-            allianceMenu = new FrcChoiceMenu<>(DBKEY_ALLIANCE);
-            startPosMenu = new FrcChoiceMenu<>(DBKEY_START_POS);
-            strategyMenu = new FrcChoiceMenu<>(DBKEY_STRATEGY);
-            ppDrivePathMenu = new FrcChoiceMenu<>(DBKEY_PP_DRIVE_PATH);
+            allianceMenu = new FrcChoiceMenu<>(Dashboard.DBKEY_AUTO_ALLIANCE);
+            autoStrategyMenu = new FrcChoiceMenu<>(Dashboard.DBKEY_AUTO_STRATEGY);
+            autoStartPosMenu = new FrcChoiceMenu<>(Dashboard.DBKEY_AUTO_START_POS);
             //
-            // Populate choice menus.
+            // Populate autonomous mode choice menus.
             //
-            allianceMenu.addChoice(DriverStation.Alliance.Red.name(), DriverStation.Alliance.Red);
-            allianceMenu.addChoice(DriverStation.Alliance.Blue.name(), DriverStation.Alliance.Blue, true, true);
-
-            startPosMenu.addChoice(AutoStartPos.StartPos1.name(), AutoStartPos.StartPos1, true, false);
-            startPosMenu.addChoice(AutoStartPos.StartPos2.name(), AutoStartPos.StartPos2);
-            startPosMenu.addChoice(AutoStartPos.StartPos3.name(), AutoStartPos.StartPos3, false, true);
+            allianceMenu.addChoice("Red", Alliance.RED, true, false);
+            allianceMenu.addChoice("Blue", Alliance.BLUE, false, true);
 
             if (RobotParams.Preferences.hybridMode)
             {
-                strategyMenu.addChoice(AutoStrategy.HybridModeAuto.name(), AutoStrategy.HybridModeAuto);
+                autoStrategyMenu.addChoice("Hybrid-mode Auto", AutoStrategy.HYBRID_MODE_AUTO);
             }
             else
             {
-                strategyMenu.addChoice(AutoStrategy.StartPos1Auto.name(), AutoStrategy.StartPos1Auto);
-                strategyMenu.addChoice(AutoStrategy.PurePursuitDrive.name(), AutoStrategy.PurePursuitDrive);
-                strategyMenu.addChoice(AutoStrategy.PidDrive.name(), AutoStrategy.PidDrive);
-                strategyMenu.addChoice(AutoStrategy.TimedDrive.name(), AutoStrategy.TimedDrive);
+                autoStrategyMenu.addChoice("Auto", AutoStrategy.AUTO);
+                autoStrategyMenu.addChoice("Pure Pursuit Drive", AutoStrategy.PP_DRIVE);
+                autoStrategyMenu.addChoice("PID Drive", AutoStrategy.PID_DRIVE);
+                autoStrategyMenu.addChoice("Timed Drive", AutoStrategy.TIMED_DRIVE);
             }
-            strategyMenu.addChoice(AutoStrategy.DoNothing.name(), AutoStrategy.DoNothing, true, true);
+            autoStrategyMenu.addChoice("Do Nothing", AutoStrategy.DO_NOTHING, true, true);
 
-            ppDrivePathMenu.addChoice(PurePursuitDrivePath.Path1.name(), PurePursuitDrivePath.Path1, true, false);
-            ppDrivePathMenu.addChoice(PurePursuitDrivePath.Path2.name(), PurePursuitDrivePath.Path2, false, true);
+            autoStartPosMenu.addChoice("Start Position 1", AutoStartPos.START_POS_1, true, false);
+            autoStartPosMenu.addChoice("Start Position 2", AutoStartPos.START_POS_2);
+            autoStartPosMenu.addChoice("Start Position 3", AutoStartPos.START_POS_3, false, true);
             //
-            // Publish to Dashboard (Choice menus are Choosers and don't need publishing).
+            // Initialize dashboard with default choice values.
             //
-            dashboard.refreshKey(DBKEY_START_DELAY, 0.0);
-            dashboard.refreshKey(DBKEY_X_DRIVE_TARGET, 0.0);
-            dashboard.refreshKey(DBKEY_Y_DRIVE_TARGET, 0.0);
-            dashboard.refreshKey(DBKEY_TURN_TARGET, 0.0);
-            dashboard.refreshKey(DBKEY_DRIVE_POWER, 0.0);
-            dashboard.refreshKey(DBKEY_TURN_POWER, 0.0);
-            dashboard.refreshKey(DBKEY_TIMED_DRIVE_POWER, 0.0);
-            dashboard.refreshKey(DBKEY_TIMED_DRIVE_TIME, 0.0);
-            dashboard.refreshKey(DBKEY_PP_PATHFILE, "");
-            // Game specific choices.
-            dashboard.refreshKey(DBKEY_USE_VISION, false);
-            dashboard.refreshKey(DBKEY_SCORE_PRELOAD, false);
+            dashboard.refreshKey(Dashboard.DBKEY_AUTO_START_DELAY, 0.0);
+
+            dashboard.refreshKey(Dashboard.DBKEY_AUTO_PATHFILE, "DrivePath.csv");
+            dashboard.refreshKey(Dashboard.DBKEY_AUTO_X_DRIVE_DISTANCE, 0.0);      // in feet
+            dashboard.refreshKey(Dashboard.DBKEY_AUTO_Y_DRIVE_DISTANCE, 0.0);      // in feet
+            dashboard.refreshKey(Dashboard.DBKEY_AUTO_TURN_ANGLE, 0.0);            // in degrees
+            dashboard.refreshKey(Dashboard.DBKEY_AUTO_DRIVE_TIME, 0.0);            // in seconds
+            dashboard.refreshKey(Dashboard.DBKEY_AUTO_DRIVE_POWER, 0.5);
+            dashboard.refreshKey(Dashboard.DBKEY_AUTO_TURN_POWER, 0.5);
         }   //AutoChoices
 
         /**
-         * This method fetches all choices from the Dashboard.
+         * This method reads the choices from the dashboard.
          */
         public void fetchChoices()
         {
             // Get alliance info from FMS if one is connected. If not, get it from dashboard.
-            FrcMatchInfo matchInfo = FrcMatchInfo.getMatchInfo();
-            alliance = matchInfo.eventName != null? matchInfo.alliance: allianceMenu.getCurrentChoiceObject();
+            Alliance menuAlliance = allianceMenu.getCurrentChoiceObject();
+            alliance = RobotState.isFMSAttached()? MatchState.getAlliance().orElse(menuAlliance): menuAlliance;
+            strategy = autoStrategyMenu.getCurrentChoiceObject();
+            startPos = autoStartPosMenu.getCurrentChoiceObject();
+            startDelay = dashboard.getNumber(Dashboard.DBKEY_AUTO_START_DELAY, 0.0);
 
-            startPos = startPosMenu.getCurrentChoiceObject();
-            strategy = strategyMenu.getCurrentChoiceObject();
-            startDelay = dashboard.getNumber(DBKEY_START_DELAY, 0.0);
-
-            xDriveDistance = dashboard.getNumber(DBKEY_X_DRIVE_TARGET, 0.0);
-            yDriveDistance = dashboard.getNumber(DBKEY_Y_DRIVE_TARGET, 0.0);
-            turnAngle = dashboard.getNumber(DBKEY_TURN_TARGET, 0.0);
-            drivePower = dashboard.getNumber(DBKEY_DRIVE_POWER, 0.0);
-            turnPower = dashboard.getNumber(DBKEY_TURN_POWER, 0.0);
-            timedDrivePower = dashboard.getNumber(DBKEY_TIMED_DRIVE_POWER, 0.0);
-            timedDriveTime = dashboard.getNumber(DBKEY_TIMED_DRIVE_TIME, 0.0);
-            purePursuitPathFile = dashboard.getString(DBKEY_PP_PATHFILE, "");
-            // Game specific choices.
-            useVision = dashboard.getBoolean(DBKEY_USE_VISION, false);
-            scorePreload = dashboard.getBoolean(DBKEY_SCORE_PRELOAD, false);
+            pathFile = dashboard.getString(Dashboard.DBKEY_AUTO_PATHFILE, "DrivePath.csv");
+            xDriveDistance = dashboard.getNumber(Dashboard.DBKEY_AUTO_X_DRIVE_DISTANCE, 0.0);
+            yDriveDistance = dashboard.getNumber(Dashboard.DBKEY_AUTO_Y_DRIVE_DISTANCE, 0.0);
+            turnAngle = dashboard.getNumber(Dashboard.DBKEY_AUTO_TURN_ANGLE, 0.0);
+            driveTime = dashboard.getNumber(Dashboard.DBKEY_AUTO_DRIVE_TIME, 0.0);
+            drivePower = dashboard.getNumber(Dashboard.DBKEY_AUTO_DRIVE_POWER, 0.5);
+            turnPower = dashboard.getNumber(Dashboard.DBKEY_AUTO_TURN_POWER, 0.5);
         }   //fetchChoices
 
         @Override
         public String toString()
         {
             return "alliance=\"" + alliance + "\" " +
-                   "startPos=\"" + startPos + "\" " +
                    "strategy=\"" + strategy + "\" " +
+                   "startPos=\"" + startPos + "\" " +
                    "startDelay=" + startDelay + " sec " +
+
+                   "pathFile=\"" + pathFile + "\" " +
                    "xDistance=" + xDriveDistance + " ft " +
                    "yDistance=" + yDriveDistance + " ft " +
                    "turnDegrees=" + turnAngle + " deg " +
-                   "drivePower=" + drivePower + "\" " +
-                   "turnPower=" + turnPower + "\" " +
-                   "timedDrivePower=" + timedDrivePower + "\" " +
-                   "timedDriveTime=" + timedDriveTime + " sec " +
-                   "ppPathFile=\"" + purePursuitPathFile + "\" " +
-                   // Game specific choices.
-                   "useVision=" + useVision + " " +
-                   "scorePreload=" + scorePreload;
+                   "driveTime=" + driveTime + " sec " +
+                   "drivePower=" + drivePower + " " +
+                   "turnPower=" + turnPower;
         }   //toString
+
     }   //class AutoChoices
 
     //
     // Global objects.
     //
+
     public static final AutoChoices autoChoices = new AutoChoices();
     private final Robot robot;
-    private final TrcRobot.RobotCommand startPos1Auto;
-    private TrcRobot.RobotCommand autoCommand = null;
+    private final TrcCommand auto;
+    // Drives the path file of the dashboard, null if there is no drive base.
+    private final CmdPurePursuitDrive pathAuto;
+    private boolean pathLoaded = false;
+    private TrcCommand autoCommand;
 
     /**
-     * Constructor: Create an instance of the object.
+     * Constructor: Creates an instance of the object.
      *
      * @param robot specifies the robot object to access all robot hardware and subsystems.
      */
@@ -237,33 +213,44 @@ public class FrcAuto implements TrcRobot.RobotMode
         // Create and initialize global objects.
         //
         this.robot = robot;
-        robot.dashboard.refreshKey(DBKEY_CHOICES_REFRESH, false);
-        startPos1Auto = new CmdAutoStartPos1(robot, autoChoices);
+        auto = new CmdAuto(robot, autoChoices);
+        pathAuto = robot.robotBase != null?
+            new CmdPurePursuitDrive(
+                moduleName + ".pathAuto", robot.robotBase.driveBase,
+                robot.robotInfo.baseParams.xDrivePidCoeffs, robot.robotInfo.baseParams.yDrivePidCoeffs,
+                robot.robotInfo.baseParams.turnPidCoeffs, robot.robotInfo.baseParams.pathVelPidCoeffs): null;
     }   //FrcAuto
 
     /**
-     * This method cancels the autonomous command if one is running.
+     * This method reads the path file if the Pure Pursuit Drive strategy is chosen. It is called when the dashboard
+     * choices are submitted, because reading a file takes too long for the start of Autonomous. A file that can't be
+     * read is reported, and the robot will not move.
      */
-    public void cancel()
+    public void loadPath()
     {
-        if (RobotParams.Preferences.hybridMode)
+        pathLoaded = false;
+        if (pathAuto != null && autoChoices.strategy == AutoStrategy.PP_DRIVE)
         {
-            // This makes sure that the autonomous stops running when
-            // teleop starts running. If you want the autonomous to
-            // continue until interrupted by another command, remove
-            // this line or comment it out.
-            if (robot.m_autonomousCommand != null)
+            String path = FrcRobot.getTeamFolderPath() + "/" + autoChoices.pathFile;
+
+            try
             {
-                robot.m_autonomousCommand.cancel();
+                pathAuto.setPath(
+                    new TrcPurePursuitDrive.PathParams()
+                        .setOutputLimits(autoChoices.drivePower, autoChoices.turnPower)
+                        .setMotionProfile(
+                            robot.robotInfo.baseParams.profiledMaxDriveVelocity,
+                            robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
+                            robot.robotInfo.baseParams.profiledMaxDriveDeceleration)
+                        .setPath(false, path, false));
+                pathLoaded = true;
+            }
+            catch (RuntimeException e)
+            {
+                robot.globalTracer.traceErr(moduleName, "Can't read the path file %s: %s", path, e.getMessage());
             }
         }
-
-        if (autoCommand != null)
-        {
-            autoCommand.cancel();
-            autoCommand = null;
-        }
-    }   //cancel
+    }   //loadPath
 
     /**
      * This method checks if an autonomous command is running.
@@ -291,61 +278,59 @@ public class FrcAuto implements TrcRobot.RobotMode
     @Override
     public void startMode(RunMode prevMode, RunMode nextMode)
     {
+        robot.globalTracer.traceInfo(moduleName, "AutoChoices: " + autoChoices);
+        // Robot has set the robot start position already.
+        autoCommand = null;
         //
         // Create autonomous command.
         //
         switch (autoChoices.strategy)
         {
-            case StartPos1Auto:
+            case AUTO:
                 if (robot.robotBase != null)
                 {
-                    autoCommand = startPos1Auto;
+                    autoCommand = auto;
                 }
                 break;
 
-            case PurePursuitDrive:
-                if (robot.robotBase != null && robot.robotBase.purePursuitDrive != null)
+            case PP_DRIVE:
+                if (pathLoaded)
                 {
-                    autoCommand = new CmdPurePursuitDrive(
-                        robot.robotBase.driveBase, robot.robotInfo.baseParams.xDrivePidCoeffs,
-                        robot.robotInfo.baseParams.yDrivePidCoeffs, robot.robotInfo.baseParams.turnPidCoeffs,
-                        robot.robotInfo.baseParams.velPidCoeffs);
-                    ((CmdPurePursuitDrive) autoCommand).startPath(
-                        0.0, false,
-                        robot.robotInfo.baseParams.profiledMaxDriveVelocity,
-                        robot.robotInfo.baseParams.profiledMaxDriveAcceleration,
-                        robot.robotInfo.baseParams.profiledMaxDriveDeceleration,
-                        autoChoices.drivePower, autoChoices.turnPower,
-                        RobotParams.Robot.teamFolderPath + "/" + autoChoices.purePursuitPathFile, false);
+                    autoCommand = pathAuto;
+                }
+                else
+                {
+                    robot.globalTracer.traceErr(moduleName, "There is no path to drive, see the error above.");
                 }
                 break;
 
-            case PidDrive:
-                if (robot.robotBase != null && robot.robotBase.pidDrive != null)
+            case PID_DRIVE:
+                if (robot.robotBase != null)
                 {
-                    autoCommand = new CmdPidDrive(robot.robotBase.driveBase, robot.robotBase.pidDrive);
-                    ((CmdPidDrive) autoCommand).startPath(
+                    autoCommand = new CmdPidDrive(
+                        moduleName + ".autoCommand", robot.robotBase.driveBase, robot.robotBase.pidDrive);
+                    // X is forward, Y is left (the Dashboard X/Y drive distances follow the robot frame).
+                    ((CmdPidDrive) autoCommand).setPath(
                         autoChoices.startDelay, autoChoices.drivePower, autoChoices.turnPower, null,
-                        new TrcPose2D(autoChoices.xDriveDistance*12.0,
+                        new TrcPose2d(autoChoices.xDriveDistance*12.0,
                                       autoChoices.yDriveDistance*12.0,
                                       autoChoices.turnAngle));
                 }
                 break;
 
-            case TimedDrive:
+            case TIMED_DRIVE:
                 if (robot.robotBase != null)
                 {
-                    // TimedDrive only goes in the Y direction. Set up the robot to aim where you want to go.
+                    // Drive forward (X) for the drive time.
                     autoCommand = new CmdTimedDrive(
-                        robot.robotBase.driveBase, autoChoices.startDelay, autoChoices.timedDriveTime, 0.0,
-                        autoChoices.timedDrivePower, 0.0);
+                        moduleName + ".autoCommand", robot.robotBase.driveBase, autoChoices.startDelay,
+                        autoChoices.driveTime, autoChoices.drivePower, 0.0, 0.0);
                 }
                 break;
 
-            case HybridModeAuto:
-            case DoNothing:
+            case HYBRID_MODE_AUTO:
+            case DO_NOTHING:
             default:
-                autoCommand = null;
                 break;
         }
 
@@ -365,7 +350,13 @@ public class FrcAuto implements TrcRobot.RobotMode
     @Override
     public void stopMode(RunMode prevMode, RunMode nextMode)
     {
-        cancel();
+        //
+        // Stop autonomous command.
+        //
+        if (autoCommand != null)
+        {
+            autoCommand.cancel();
+        }
     }   //stopMode
 
     /**
@@ -380,13 +371,7 @@ public class FrcAuto implements TrcRobot.RobotMode
     @Override
     public void periodic(double elapsedTime, boolean slowPeriodicLoop)
     {
-        if (autoCommand != null)
-        {
-            //
-            // Run the autonomous command.
-            //
-            autoCommand.cmdPeriodic(elapsedTime);
-        }
+        // The autonomous command runs itself (TrcCommand) once started.
     }   //periodic
 
 }   //class FrcAuto
