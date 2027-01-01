@@ -158,8 +158,9 @@ Section 6 of `ARCHITECTURE.md` has the details.
 
 ## 7. Style
 
-The VS Code settings of this repo format the lines you change when you save (`.vscode/trc-java-formatter.xml`). Check
-the diff anyway: the formatter doesn't know all of these rules.
+VS Code doesn't format when you save, because the formatter removes the alignment of `=` in constant blocks. To format
+code, select the lines and press Ctrl+K, then Ctrl+F (`.vscode/trc-java-formatter.xml`). Check the diff anyway: the
+formatter doesn't know all of these rules.
 
 - **Allman braces**: `{` on its own line for classes, methods and every block. `else`, `catch` and `finally` start a
   new line. A short guard can be one line: `if (event != null) event.clear();`
