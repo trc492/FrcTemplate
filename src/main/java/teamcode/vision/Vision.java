@@ -24,6 +24,7 @@ package teamcode.vision;
 
 import org.photonvision.targeting.PhotonTrackedTarget;
 import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Transform3d;
 import org.wpilib.math.util.UnitConversions;
 
 import java.util.Comparator;
@@ -35,7 +36,9 @@ import frclib.vision.FrcPhotonVision.TargetInfo;
 import teamcode.Dashboard;
 import teamcode.Robot;
 import teamcode.RobotParams;
+import teamcode.subsystems.Shooter;
 import trclib.pathdrive.TrcPose2d;
+import trclib.pathdrive.TrcPose3d;
 import trclib.robotcore.TrcDbgTrace;
 import trclib.robotcore.TrcField;
 import trclib.vision.TrcVision;
@@ -143,12 +146,33 @@ public class Vision
         if (index < camInfos.length && camInfos[index] != null)
         {
             tracer.traceInfo(moduleName, "Creating camera %d (%s).", index + 1, camInfos[index].camName);
-            // The camera is fixed on the robot, so its position comes from the camera info.
-            camera = new FrcPhotonVision(camInfos[index], this::getTargetGroundOffset, null);
+            // The position of a camera that is fixed on the robot comes from the camera info.
+            FrcPhotonVision.CameraLocation cameraLocation =
+                index == 0 && Shooter.CAMERA_ON_TURRET && RobotParams.Preferences.useShooter?
+                    timestamp -> getTurretCameraLocation(camInfos[index].camPose, timestamp): null;
+            camera = new FrcPhotonVision(camInfos[index], this::getTargetGroundOffset, cameraLocation);
         }
 
         return camera;
     }   //createCamera
+
+    /**
+     * This method returns where the camera on the turret of the shooter was at the given time.
+     *
+     * @param camPose specifies the camera pose in the camera info, for what the turret doesn't change.
+     * @param timestamp specifies the time the camera frame was taken in seconds.
+     * @return robot to camera transform.
+     */
+    private Transform3d getTurretCameraLocation(TrcPose3d camPose, double timestamp)
+    {
+        // Vision is created before the shooter.
+        TrcPose2d pose =
+            robot.shooterSubsystem != null? robot.shooterSubsystem.getTurretCameraPose(timestamp): new TrcPose2d();
+
+        return new Transform3d(
+            new Pose3d(),
+            new TrcPose3d(pose.x, pose.y, camPose.z, camPose.roll, camPose.pitch, pose.angle).toPose3d());
+    }   //getTurretCameraLocation
 
     /**
      * This method sets the pipelines of both cameras to the ones selected on the dashboard.

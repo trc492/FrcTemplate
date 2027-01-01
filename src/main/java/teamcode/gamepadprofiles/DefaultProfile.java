@@ -23,7 +23,20 @@
 package teamcode.gamepadprofiles;
 
 import teamcode.Robot;
+import teamcode.subsystems.CrServoArm;
+import teamcode.subsystems.DiffyMotorWrist;
+import teamcode.subsystems.DiffyServoWrist;
 import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.Elevator;
+import teamcode.subsystems.Intake;
+import teamcode.subsystems.Latch;
+import teamcode.subsystems.MotorArm;
+import teamcode.subsystems.ServoClaw;
+import teamcode.subsystems.ServoExtender;
+import teamcode.subsystems.ServoWrist;
+import teamcode.subsystems.Shooter;
+import teamcode.subsystems.TelescopeArm;
+import teamcode.subsystems.Turret;
 import trclib.drivebase.TrcDriveBase.DriveOrientation;
 import trclib.driverio.TrcGamepad;
 import trclib.driverio.TrcGamepad.AnalogType;
@@ -109,7 +122,72 @@ public class DefaultProfile
             .setAltFuncButton(ButtonType.LeftBumper)
             .registerButtonHandler(ButtonType.RightBumper, robot::turtle)
             .registerButtonHandler(ButtonType.Back, this::cancelAllAndZeroCalibrate)
-            .registerButtonHandler(ButtonType.Start, robot::cancelAll);
+            .registerButtonHandler(ButtonType.Start, robot::cancelAll)
+            // Sample subsystems. What is for a subsystem the robot doesn't have is skipped. If the robot has several,
+            // give each of them its own sticks and buttons.
+            .registerAnalogControl(MotorArm.AnalogAction.Move, MotorArm.AnalogAction.ManualMove, AnalogType.LeftStickY)
+            .registerAnalogControl(
+                CrServoArm.AnalogAction.Move, CrServoArm.AnalogAction.ManualMove, AnalogType.LeftStickY)
+            .registerAnalogControl(
+                TelescopeArm.AnalogAction.Move, TelescopeArm.AnalogAction.ManualMove, AnalogType.LeftStickY,
+                AnalogType.RightStickY)
+            .registerAnalogControl(Elevator.AnalogAction.Move, Elevator.AnalogAction.ManualMove, AnalogType.LeftStickY)
+            .registerAnalogControl(Turret.AnalogAction.Move, Turret.AnalogAction.ManualMove, AnalogType.LeftStickX)
+            .registerAnalogControl(
+                Shooter.AnalogAction.Move, Shooter.AnalogAction.ManualMove, AnalogType.LeftStickY,
+                AnalogType.RightStickX)
+            .registerAnalogControl(DiffyServoWrist.AnalogAction.Move, AnalogType.LeftStickX, AnalogType.LeftStickY)
+            .registerAnalogControl(
+                DiffyMotorWrist.AnalogAction.Move, DiffyMotorWrist.AnalogAction.ManualMove, AnalogType.LeftStickX,
+                AnalogType.LeftStickY)
+            .registerAnalogControl(ServoWrist.AnalogAction.Move, AnalogType.LeftStickY)
+            .registerAnalogControl(ServoExtender.AnalogAction.Move, AnalogType.LeftStickY)
+            .registerAnalogControl(Latch.AnalogAction.Move, AnalogType.LeftStickY)
+            .registerButtonAction(
+                ButtonType.A,
+                robot.autoShootTask != null?
+                    Shooter.ButtonAction.ToggleAutoShoot: Shooter.ButtonAction.ToggleManualShoot)
+            .registerButtonAction(ButtonType.A, ServoExtender.ButtonAction.TogglePos)
+            .registerButtonAction(ButtonType.A, Latch.ButtonAction.TogglePos)
+            .registerButtonAction(ButtonType.A, ServoClaw.ButtonAction.TogglePos, ServoClaw.ButtonAction.ToggleAutoGrab)
+            .registerButtonAction(
+                ButtonType.B, Intake.ButtonAction.ToggleSensorIntake, Intake.ButtonAction.ToggleManualIntake)
+            .registerButtonAction(
+                ButtonType.X, Intake.ButtonAction.ToggleVisionPickup, Intake.ButtonAction.ToggleAutoPickup)
+            .registerButtonAction(
+                ButtonType.Y, Shooter.ButtonAction.ToggleTargetTracking, Shooter.ButtonAction.ToggleManualTransfer)
+            .registerButtonAction(ButtonType.DpadUp, MotorArm.ButtonAction.PresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, CrServoArm.ButtonAction.PresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, Elevator.ButtonAction.PresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, Turret.ButtonAction.PresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, ServoWrist.ButtonAction.PresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, ServoExtender.ButtonAction.PresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, Latch.ButtonAction.PresetPosUp)
+            .registerButtonAction(
+                ButtonType.DpadUp, TelescopeArm.ButtonAction.TelescopePresetPosUp,
+                TelescopeArm.ButtonAction.ElbowPresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, DiffyServoWrist.ButtonAction.TiltPresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, DiffyMotorWrist.ButtonAction.TiltPresetPosUp)
+            .registerButtonAction(ButtonType.DpadUp, Shooter.ButtonAction.IncShooterVelocity)
+            .registerButtonAction(ButtonType.DpadDown, MotorArm.ButtonAction.PresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, CrServoArm.ButtonAction.PresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, Elevator.ButtonAction.PresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, Turret.ButtonAction.PresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, ServoWrist.ButtonAction.PresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, ServoExtender.ButtonAction.PresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, Latch.ButtonAction.PresetPosDown)
+            .registerButtonAction(
+                ButtonType.DpadDown, TelescopeArm.ButtonAction.TelescopePresetPosDown,
+                TelescopeArm.ButtonAction.ElbowPresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, DiffyServoWrist.ButtonAction.TiltPresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, DiffyMotorWrist.ButtonAction.TiltPresetPosDown)
+            .registerButtonAction(ButtonType.DpadDown, Shooter.ButtonAction.DecShooterVelocity)
+            .registerButtonAction(ButtonType.DpadLeft, DiffyServoWrist.ButtonAction.RotatePresetPosUp)
+            .registerButtonAction(ButtonType.DpadLeft, DiffyMotorWrist.ButtonAction.RotatePresetPosUp)
+            .registerButtonAction(ButtonType.DpadLeft, Shooter.ButtonAction.DecShooterVelIncrement)
+            .registerButtonAction(ButtonType.DpadRight, DiffyServoWrist.ButtonAction.RotatePresetPosDown)
+            .registerButtonAction(ButtonType.DpadRight, DiffyMotorWrist.ButtonAction.RotatePresetPosDown)
+            .registerButtonAction(ButtonType.DpadRight, Shooter.ButtonAction.IncShooterVelIncrement);
     }   //createOperatorProfile
 
     /**

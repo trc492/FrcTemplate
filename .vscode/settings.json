@@ -71,9 +71,10 @@
   "java.sources.organizeImports.starThreshold": 99,
   "java.sources.organizeImports.staticStarThreshold": 99,
 
-  // Format on save, but only the lines changed since the last git commit. Untouched code (aligned constant blocks,
-  // existing wrapping) is never reformatted. Never reorganize imports of whole files automatically.
-  "editor.formatOnSave": true,
+  // No format on save: the formatter removes the alignment of "=" in constant blocks (Params, RobotParams). Format
+  // selected lines instead (Ctrl+K, then Ctrl+F). If format on save is turned on, it only formats the lines changed
+  // since the last git commit. Never reorganize imports of whole files automatically.
+  "editor.formatOnSave": false,
   "editor.formatOnSaveMode": "modifications",
   "editor.formatOnPaste": false,
   "editor.formatOnType": false,

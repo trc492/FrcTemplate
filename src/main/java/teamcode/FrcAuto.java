@@ -29,7 +29,7 @@ import org.wpilib.driverstation.RobotState;
 import frclib.driverio.FrcChoiceMenu;
 import frclib.driverio.FrcDashboard;
 import frclib.robotcore.FrcRobot;
-import teamcode.autocommands.CmdAuto;
+import teamcode.autocommands.CmdAutoStartPos1;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
 import trclib.command.CmdTimedDrive;
@@ -213,7 +213,7 @@ public class FrcAuto implements TrcRobot.RobotMode
         // Create and initialize global objects.
         //
         this.robot = robot;
-        auto = new CmdAuto(robot, autoChoices);
+        auto = new CmdAutoStartPos1(robot, autoChoices);
         pathAuto = robot.robotBase != null?
             new CmdPurePursuitDrive(
                 moduleName + ".pathAuto", robot.robotBase.driveBase,

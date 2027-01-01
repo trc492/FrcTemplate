@@ -29,6 +29,7 @@ import java.util.Locale;
 import frclib.driverio.FrcChoiceMenu;
 import frclib.driverio.FrcDashboard;
 import teamcode.gamepadprofiles.TestModeProfile;
+import teamcode.subsystems.Shooter;
 import trclib.command.CmdDriveMotorsTest;
 import trclib.command.CmdDriveSpeedTest;
 import trclib.command.CmdPidDrive;
@@ -40,6 +41,8 @@ import trclib.pathdrive.TrcPurePursuitDrive;
 import trclib.robotcore.TrcCommand;
 import trclib.robotcore.TrcRobot.RunMode;
 import trclib.subsystem.TrcDriveSubsystem;
+import trclib.subsystem.TrcShootSequencer;
+import trclib.subsystem.TrcShooter.AimInfo;
 import trclib.subsystem.TrcSubsystem;
 import trclib.subsystem.TrcSubsystem.TuneAction;
 
@@ -66,7 +69,8 @@ public class FrcTest extends FrcTeleOp
         PP_DRIVE,
         PID_DRIVE,
         TUNE_SUBSYSTEM,
-        VISION_TEST
+        VISION_TEST,
+        TUNE_SHOOT_TABLE
     }   //enum Test
 
     /**
@@ -102,7 +106,8 @@ public class FrcTest extends FrcTeleOp
             testMenu.addChoice("PurePursuit Drive", Test.PP_DRIVE);
             testMenu.addChoice("PID Drive", Test.PID_DRIVE);
             testMenu.addChoice("Tune Subsystem", Test.TUNE_SUBSYSTEM);
-            testMenu.addChoice("Vision Test", Test.VISION_TEST, false, true);
+            testMenu.addChoice("Vision Test", Test.VISION_TEST);
+            testMenu.addChoice("Tune Shoot Table", Test.TUNE_SHOOT_TABLE, false, true);
             //
             // Initialize dashboard with default choice values.
             //
@@ -192,6 +197,9 @@ public class FrcTest extends FrcTeleOp
     // Global objects.
     //
     public static final TestChoices testChoices = new TestChoices();
+    // Tune Shoot Table: elements to shoot each time and the shoot timeout in seconds.
+    private static final int TUNE_SHOOT_ELEMENTS = 3;
+    private static final double TUNE_SHOOT_TIMEOUT = 5.0;
     // The test that was selected when the mode started.
     private Test test = null;
     private TrcCommand testCommand = null;
@@ -229,6 +237,10 @@ public class FrcTest extends FrcTeleOp
             case TUNE_SUBSYSTEM:
                 driverSuffix = TestModeProfile.TUNE_SUBSYSTEM;
                 operatorSuffix = TestModeProfile.TUNE_SUBSYSTEM;
+                break;
+
+            case TUNE_SHOOT_TABLE:
+                operatorSuffix = TestModeProfile.TUNE_SHOOT_TABLE;
                 break;
 
             default:
@@ -338,6 +350,19 @@ public class FrcTest extends FrcTeleOp
                 }
                 break;
 
+            case TUNE_SHOOT_TABLE:
+                if (robot.shooterSubsystem != null)
+                {
+                    // Tracking would override the Dashboard values.
+                    robot.shooterSubsystem.disableTargetTracking();
+                    // The turret is aimed by hand while tuning (the table has no pan angle), so release its hold.
+                    if (robot.shooter.panMotor != null)
+                    {
+                        robot.shooter.panMotor.cancel();
+                    }
+                }
+                break;
+
             default:
                 break;
         }
@@ -423,6 +448,20 @@ public class FrcTest extends FrcTeleOp
                 case TUNE_SUBSYSTEM:
                     lineNum = robot.robotDriveBase.displayTuneStatus(lineNum);
                     lineNum = TrcSubsystem.displayCharacterizationStatus(lineNum);
+                    break;
+
+                case TUNE_SHOOT_TABLE:
+                    if (robot.shooterSubsystem != null)
+                    {
+                        // Show the distance to the target, which is the shoot table's lookup key.
+                        TrcPose2d targetPose = robot.shooterSubsystem.getAimer().getShooterToTargetPose(
+                            robot.shooterSubsystem.isAimByVision());
+                        if (targetPose != null)
+                        {
+                            robot.dashboard.putNumber(
+                                Shooter.DBKEY_TUNE_TARGET_DISTANCE, Math.hypot(targetPose.x, targetPose.y));
+                        }
+                    }
                     break;
 
                 case DRIVE_SPEED_TEST:
@@ -551,5 +590,70 @@ public class FrcTest extends FrcTeleOp
 
         return lineNum;
     }   //doVisionTest
+
+    //
+    // Tune Shoot Table, called by the operator's buttons (TestModeProfile).
+    //
+
+    /**
+     * This method spins up the flywheel and moves the hood to the values of the Dashboard, or to new values if they
+     * have changed.
+     */
+    public void aimTuneShot()
+    {
+        if (robot.shooterSubsystem != null)
+        {
+            // The pan angle is left out because the turret is aimed by hand while tuning. Flywheel 2 gets its own
+            // velocity only if it is not a follower.
+            robot.shooter.aimShooter(
+                new AimInfo(
+                    robot.dashboard.getNumber(Shooter.DBKEY_TUNE_FLYWHEEL_RPM, 0.0),
+                    Shooter.hasIndependentShootMotor2()?
+                        robot.dashboard.getNumber(Shooter.DBKEY_TUNE_FLYWHEEL2_RPM, 0.0): null,
+                    null,
+                    robot.shooter.tiltMotor != null?
+                        robot.dashboard.getNumber(Shooter.DBKEY_TUNE_TILT_ANGLE, 0.0): null));
+        }
+    }   //aimTuneShot
+
+    /**
+     * This method shoots if the flywheel is up to speed. If it is not spinning, it spins it up instead.
+     */
+    public void shootTuneShot()
+    {
+        if (robot.shooterSubsystem != null)
+        {
+            // The aim finishes once on target, so use the flywheel target to check if it is spinning.
+            if (robot.shooter.getShootMotor1TargetRPM() <= 0.0)
+            {
+                robot.globalTracer.traceInfo(moduleName, "Shooter is not active, start it up and aim.");
+                aimTuneShot();
+            }
+            else if (robot.shooter.shootMotor1.isVelocityOnTarget())
+            {
+                robot.shooterSubsystem.shoot(
+                    null, null,
+                    new TrcShootSequencer.ShootRequest(
+                        TUNE_SHOOT_ELEMENTS, TUNE_SHOOT_TIMEOUT,
+                        robot.dashboard.getBoolean(Shooter.DBKEY_TUNE_METERED_FEED, false)?
+                            TrcShootSequencer.FeedMode.Metered: TrcShootSequencer.FeedMode.Continuous));
+            }
+            else
+            {
+                robot.globalTracer.traceInfo(moduleName, "Shooter not up to speed yet.");
+            }
+        }
+    }   //shootTuneShot
+
+    /**
+     * This method stops shooting and turns off the shooter.
+     */
+    public void stopTuneShot()
+    {
+        if (robot.shooterSubsystem != null)
+        {
+            robot.shooterSubsystem.cancel();
+        }
+    }   //stopTuneShot
 
 }   //class FrcTest

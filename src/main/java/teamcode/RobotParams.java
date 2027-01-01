@@ -83,8 +83,23 @@ public class RobotParams
         public static final boolean showDriveGraph              = false;
         public static final boolean showDrivePower              = false;
         public static final boolean useGyroAssist               = false;
-        // Other Subsystems
+        // Sample subsystems: turn on the ones the robot has. Two of them may use the same buttons (see DefaultProfile).
+        public static final boolean useMotorArm                 = false;
+        public static final boolean useCrServoArm               = false;
+        public static final boolean useTelescopeArm             = false;
+        public static final boolean useElevator                 = false;
+        public static final boolean useTurret                   = false;
+        public static final boolean useIntake                   = false;
+        public static final boolean useShooter                  = false;
+        public static final boolean useDiffyWrist               = false;
+        public static final boolean useDiffyMotorWrist          = false;
+        public static final boolean useServoWrist               = false;
+        public static final boolean useServoExtender            = false;
+        public static final boolean useServoClaw                = false;
+        public static final boolean useLatch                    = false;
         // Auto Tasks
+        public static final boolean useAutoShoot                = false;
+        public static final boolean useAutoPickup               = false;
     }   //class Preferences
 
     /**
@@ -116,17 +131,84 @@ public class RobotParams
         public static final int CANID_FRSTEER_ENCODER           = 24;   //Yellow
         public static final int CANID_BLSTEER_ENCODER           = 25;   //Green
         public static final int CANID_BRSTEER_ENCODER           = 26;   //Blue
-        // Subsystem CAN IDs.
+        // Subsystem CAN IDs. Change them to the ones of the robot and delete the ones it does not have.
+        public static final int CANID_MOTORARM_PRIMARY          = 30;
+        public static final int CANID_MOTORARM_FOLLOWER         = 31;
+        public static final int CANID_MOTORARM_ENCODER          = 32;
+        public static final int CANID_ELEVATOR_PRIMARY          = 33;
+        public static final int CANID_ELEVATOR_FOLLOWER         = 34;
+        public static final int CANID_TURRET_MOTOR              = 35;
+        public static final int CANID_TURRET_FOLLOWER           = 36;
+        public static final int CANID_TURRET_ENCODER            = 37;
+        public static final int CANID_TELESCOPE_MOTOR           = 38;
+        public static final int CANID_TELESCOPE_FOLLOWER        = 39;
+        public static final int CANID_ELBOW_MOTOR               = 40;
+        public static final int CANID_ELBOW_FOLLOWER            = 41;
+        public static final int CANID_ELBOW_ENCODER             = 42;
+        public static final int CANID_INTAKE_PRIMARY            = 43;
+        public static final int CANID_INTAKE_FOLLOWER           = 44;
+        public static final int CANID_WRIST_MOTOR1              = 45;
+        public static final int CANID_WRIST_MOTOR2              = 46;
+        public static final int CANID_SHOOTER_MOTOR1            = 47;
+        public static final int CANID_SHOOTER_MOTOR2            = 48;
+        public static final int CANID_PAN_MOTOR                 = 49;
+        public static final int CANID_PAN_FOLLOWER              = 50;
+        public static final int CANID_PAN_ENCODER               = 51;
+        public static final int CANID_TILT_MOTOR                = 52;
+        public static final int CANID_TILT_FOLLOWER             = 53;
+        public static final int CANID_TILT_ENCODER              = 54;
+        public static final int CANID_FEEDER_MOTOR              = 55;
 
         // Analog Input ports.
         public static final int AIN_ULTRASONIC                  = 0;
         public static final int AIN_PRESSURE_SENSOR             = 0;
+        public static final int AIN_CRSERVOARM_ENCODER          = 2;
+        public static final int AIN_PAN_ENCODER                 = 2;
+        public static final int AIN_TILT_ENCODER                = 5;
+        public static final int AIN_INTAKE_FRONT_SENSOR         = 0;
+        public static final int AIN_INTAKE_BACK_SENSOR          = 1;
+        public static final int AIN_CLAW_SENSOR                 = 2;
+        public static final int AIN_WRIST_ENCODER1              = 2;
+        public static final int AIN_WRIST_ENCODER2              = 3;
 
-        // Digital Input/Output ports.
+        // Digital Input/Output ports. SystemCore has the Smart I/O ports 0 to 5 for digital, analog and PWM together,
+        // so the samples use the same ones. Give every device of the robot its own port.
+        public static final int DIO_MOTORARM_LOWER_LIMIT        = 0;
+        public static final int DIO_MOTORARM_UPPER_LIMIT        = 1;
+        public static final int DIO_CRSERVOARM_LOWER_LIMIT      = 3;
+        public static final int DIO_CRSERVOARM_UPPER_LIMIT      = 4;
+        public static final int DIO_TELESCOPE_LOWER_LIMIT       = 0;
+        public static final int DIO_TELESCOPE_UPPER_LIMIT       = 1;
+        public static final int DIO_ELBOW_LOWER_LIMIT           = 2;
+        public static final int DIO_ELBOW_UPPER_LIMIT           = 3;
+        public static final int DIO_ELEVATOR_LOWER_LIMIT        = 0;
+        public static final int DIO_ELEVATOR_UPPER_LIMIT        = 1;
+        public static final int DIO_TURRET_LOWER_LIMIT          = 0;
+        public static final int DIO_TURRET_UPPER_LIMIT          = 1;
+        public static final int DIO_INTAKE_FRONT_SENSOR         = 0;
+        public static final int DIO_INTAKE_BACK_SENSOR          = 1;
+        public static final int DIO_CLAW_SENSOR                 = 2;
 
         // PWM channels.
         public static final int NUM_LEDS                        = 30;
         public static final int PWM_CHANNEL_LED                 = 0;
+        public static final int PWM_CRSERVOARM_PRIMARY          = 0;
+        public static final int PWM_CRSERVOARM_FOLLOWER         = 1;
+        public static final int PWM_PAN_SERVO                   = 0;
+        public static final int PWM_PAN_FOLLOWER                = 1;
+        public static final int PWM_TILT_SERVO                  = 3;
+        public static final int PWM_TILT_FOLLOWER               = 4;
+        public static final int PWM_GATE_SERVO                  = 5;
+        public static final int PWM_WRIST_SERVO1                = 0;
+        public static final int PWM_WRIST_SERVO2                = 1;
+        public static final int PWM_SERVOWRIST_SERVO            = 0;
+        public static final int PWM_SERVOWRIST_FOLLOWER         = 1;
+        public static final int PWM_SERVOEXTENDER_SERVO         = 0;
+        public static final int PWM_SERVOEXTENDER_FOLLOWER      = 1;
+        public static final int PWM_CLAW_SERVO                  = 0;
+        public static final int PWM_CLAW_FOLLOWER               = 1;
+        public static final int PWM_LATCH_SERVO                 = 0;
+        public static final int PWM_LATCH_FOLLOWER              = 1;
 
         // Relay channels.
 

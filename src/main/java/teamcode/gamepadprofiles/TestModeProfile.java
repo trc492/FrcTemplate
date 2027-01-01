@@ -24,9 +24,21 @@ package teamcode.gamepadprofiles;
 
 import teamcode.FrcTest;
 import teamcode.Robot;
+import teamcode.subsystems.CrServoArm;
+import teamcode.subsystems.DiffyMotorWrist;
+import teamcode.subsystems.DiffyServoWrist;
 import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.Elevator;
+import teamcode.subsystems.Latch;
+import teamcode.subsystems.MotorArm;
+import teamcode.subsystems.ServoExtender;
+import teamcode.subsystems.ServoWrist;
+import teamcode.subsystems.Shooter;
+import teamcode.subsystems.TelescopeArm;
+import teamcode.subsystems.Turret;
 import trclib.driverio.TrcGamepad;
 import trclib.driverio.TrcGamepad.ButtonType;
+import trclib.driverio.TrcGamepadProfile;
 import trclib.subsystem.TrcSubsystem;
 import trclib.subsystem.TrcSubsystem.TuneAction;
 
@@ -39,6 +51,7 @@ public class TestModeProfile
 {
     public static final String NO_STICKS = ".NoSticks";
     public static final String TUNE_SUBSYSTEM = ".TuneSubsystem";
+    public static final String TUNE_SHOOT_TABLE = ".TuneShootTable";
 
     /**
      * Constructor: Creates an instance of the object. The profiles of the people must already be created.
@@ -92,17 +105,41 @@ public class TestModeProfile
     {
         for (String operatorId: gamepad.getProfileIds())
         {
-            // The operator's sticks do nothing yet. When they move a subsystem, register its analog actions here
-            // without analog controls, as for the driver above.
-            gamepad.createProfile(operatorId + NO_STICKS, operatorId);
-            gamepad.createProfile(operatorId + TUNE_SUBSYSTEM, operatorId)
+            disableSticks(gamepad.createProfile(operatorId + NO_STICKS, operatorId));
+            disableSticks(gamepad.createProfile(operatorId + TUNE_SUBSYSTEM, operatorId))
                 .setAnyButtonHandler((button, pressed) -> pressed && TrcSubsystem.stopCharacterization())
                 .registerButtonHandler(
                     ButtonType.Start, () -> test.tuneSubsystem(TuneAction.GoToTarget), test::loadTuneParams)
                 .registerButtonHandler(ButtonType.DpadUp, () -> test.tuneSubsystem(TuneAction.NextTargetUp))
                 .registerButtonHandler(ButtonType.DpadDown, () -> test.tuneSubsystem(TuneAction.NextTargetDown))
                 .registerButtonHandler(ButtonType.Back, () -> test.tuneSubsystem(TuneAction.Stop));
+            // The sticks still move the turret and hood, and the D-pad changes the flywheel velocity.
+            gamepad.createProfile(operatorId + TUNE_SHOOT_TABLE, operatorId)
+                .registerButtonHandler(ButtonType.A, test::shootTuneShot)
+                .registerButtonHandler(ButtonType.B, test::aimTuneShot, test::stopTuneShot);
         }
     }   //createOperatorProfiles
+
+    /**
+     * This method makes the operator's sticks do nothing. Add the analog actions of every subsystem they move.
+     *
+     * @param profile specifies the profile.
+     * @return the profile.
+     */
+    private TrcGamepadProfile disableSticks(TrcGamepadProfile profile)
+    {
+        return profile
+            .registerAnalogControl(MotorArm.AnalogAction.Move, MotorArm.AnalogAction.ManualMove)
+            .registerAnalogControl(CrServoArm.AnalogAction.Move, CrServoArm.AnalogAction.ManualMove)
+            .registerAnalogControl(TelescopeArm.AnalogAction.Move, TelescopeArm.AnalogAction.ManualMove)
+            .registerAnalogControl(Elevator.AnalogAction.Move, Elevator.AnalogAction.ManualMove)
+            .registerAnalogControl(Turret.AnalogAction.Move, Turret.AnalogAction.ManualMove)
+            .registerAnalogControl(Shooter.AnalogAction.Move, Shooter.AnalogAction.ManualMove)
+            .registerAnalogControl(DiffyServoWrist.AnalogAction.Move)
+            .registerAnalogControl(DiffyMotorWrist.AnalogAction.Move, DiffyMotorWrist.AnalogAction.ManualMove)
+            .registerAnalogControl(ServoWrist.AnalogAction.Move)
+            .registerAnalogControl(ServoExtender.AnalogAction.Move)
+            .registerAnalogControl(Latch.AnalogAction.Move);
+    }   //disableSticks
 
 }   //class TestModeProfile

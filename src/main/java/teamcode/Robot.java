@@ -30,18 +30,38 @@ import org.wpilib.vision.stream.CameraServer;
 
 import frclib.driverio.FrcDashboard;
 import frclib.robotcore.FrcRobot;
+import teamcode.autotasks.TaskAutoPickup;
+import teamcode.autotasks.TaskAutoShoot;
 import teamcode.gamepadprofiles.ProfileSelector;
 import teamcode.indicators.LEDIndicator;
 import teamcode.indicators.RumbleIndicator;
+import teamcode.subsystems.CrServoArm;
+import teamcode.subsystems.DiffyMotorWrist;
+import teamcode.subsystems.DiffyServoWrist;
 import teamcode.subsystems.DriveBase;
+import teamcode.subsystems.Elevator;
+import teamcode.subsystems.Intake;
+import teamcode.subsystems.Latch;
+import teamcode.subsystems.MotorArm;
+import teamcode.subsystems.ServoClaw;
+import teamcode.subsystems.ServoExtender;
+import teamcode.subsystems.ServoWrist;
+import teamcode.subsystems.Shooter;
+import teamcode.subsystems.TelescopeArm;
+import teamcode.subsystems.Turret;
 import teamcode.vision.Vision;
 import teamcode.vision.VisionLocalizer;
 import trclib.driverio.TrcGamepad;
+import trclib.motor.TrcMotor;
+import trclib.motor.TrcServo;
 import trclib.pathdrive.TrcPose2d;
 import trclib.robotcore.TrcCANBus;
 import trclib.robotcore.TrcField;
 import trclib.simulation.TrcSimDriveBase;
 import trclib.simulation.TrcSimulator;
+import trclib.subsystem.TrcRollerIntake;
+import trclib.subsystem.TrcServoClaw;
+import trclib.subsystem.TrcShooter;
 import trclib.subsystem.TrcSubsystem;
 import trclib.vision.TrcVisionLocalizer;
 
@@ -70,7 +90,32 @@ public class Robot extends FrcRobot
     // Hybrid mode objects.
     public Command m_autonomousCommand;
     // Other subsystems.
+    public MotorArm motorArmSubsystem;
+    public TrcMotor motorArm;
+    public CrServoArm crServoArmSubsystem;
+    public TrcMotor crServoArm;
+    public TelescopeArm telescopeArm;
+    public Elevator elevatorSubsystem;
+    public TrcMotor elevator;
+    public Turret turretSubsystem;
+    public TrcMotor turret;
+    public Intake intakeSubsystem;
+    public TrcRollerIntake intake;
+    public Shooter shooterSubsystem;
+    public TrcShooter shooter;
+    public DiffyServoWrist diffyServoWrist;
+    public DiffyMotorWrist diffyMotorWrist;
+    public ServoWrist servoWristSubsystem;
+    public TrcServo servoWrist;
+    public ServoExtender servoExtenderSubsystem;
+    public TrcServo servoExtender;
+    public ServoClaw servoClawSubsystem;
+    public TrcServoClaw servoClaw;
+    public Latch latchSubsystem;
+    public TrcServo latch;
     // Auto Tasks.
+    public TaskAutoShoot autoShootTask;
+    public TaskAutoPickup autoPickupTask;
     // Selects the gamepad profiles, created by FrcTeleOp.
     public ProfileSelector profileSelector;
     // Null if there is no such gamepad.
@@ -179,13 +224,101 @@ public class Robot extends FrcRobot
             if (RobotParams.Preferences.useSubsystems)
             {
                 // Create subsystems.
+                if (RobotParams.Preferences.useMotorArm)
+                {
+                    motorArmSubsystem = new MotorArm();
+                    motorArm = motorArmSubsystem.getMotor();
+                }
 
+                if (RobotParams.Preferences.useCrServoArm)
+                {
+                    crServoArmSubsystem = new CrServoArm();
+                    crServoArm = crServoArmSubsystem.getMotor();
+                }
+
+                if (RobotParams.Preferences.useTelescopeArm)
+                {
+                    telescopeArm = new TelescopeArm();
+                }
+
+                if (RobotParams.Preferences.useElevator)
+                {
+                    elevatorSubsystem = new Elevator();
+                    elevator = elevatorSubsystem.getMotor();
+                }
+
+                if (RobotParams.Preferences.useTurret)
+                {
+                    turretSubsystem = new Turret();
+                    turret = turretSubsystem.getMotor();
+                }
+
+                if (RobotParams.Preferences.useIntake)
+                {
+                    intakeSubsystem = new Intake(this);
+                    intake = intakeSubsystem.getIntake();
+                }
+
+                if (RobotParams.Preferences.useShooter)
+                {
+                    shooterSubsystem = new Shooter(this);
+                    shooter = shooterSubsystem.getShooter();
+                }
+
+                if (RobotParams.Preferences.useDiffyWrist)
+                {
+                    diffyServoWrist = new DiffyServoWrist();
+                }
+
+                if (RobotParams.Preferences.useDiffyMotorWrist)
+                {
+                    // The arm angle above horizontal, for the wrist's tilt gravity compensation (if it rides on it).
+                    diffyMotorWrist = new DiffyMotorWrist(
+                        motorArm != null? () -> motorArm.getPosition() - MotorArm.Params.HORIZONTAL_POS: null);
+                    // With CR servos, the wrist must be in its start pose now.
+                    diffyMotorWrist.syncPosition();
+                }
+
+                if (RobotParams.Preferences.useServoWrist)
+                {
+                    servoWristSubsystem = new ServoWrist();
+                    servoWrist = servoWristSubsystem.getServo();
+                }
+
+                if (RobotParams.Preferences.useServoExtender)
+                {
+                    servoExtenderSubsystem = new ServoExtender();
+                    servoExtender = servoExtenderSubsystem.getServo();
+                }
+
+                if (RobotParams.Preferences.useServoClaw)
+                {
+                    servoClawSubsystem = new ServoClaw();
+                    servoClaw = servoClawSubsystem.getClaw();
+                }
+
+                if (RobotParams.Preferences.useLatch)
+                {
+                    latchSubsystem = new Latch();
+                    latch = latchSubsystem.getServo();
+                }
+
+                TrcSubsystem.publishToDashboardAll();
                 if (RobotParams.Preferences.testSubsystemName != null)
                 {
                     TrcSubsystem.loadTuneParams(RobotParams.Preferences.testSubsystemName);
                 }
 
                 // Create autotasks.
+                if (RobotParams.Preferences.useAutoShoot && shooter != null)
+                {
+                    autoShootTask = new TaskAutoShoot(this);
+                }
+
+                if (RobotParams.Preferences.useAutoPickup && intake != null)
+                {
+                    autoPickupTask = new TaskAutoPickup(this);
+                }
             }
         }
 
@@ -261,6 +394,12 @@ public class Robot extends FrcRobot
     @Override
     public void robotModePeriodic(RunMode runMode, boolean slowPeriodicLoop)
     {
+        if (shooterSubsystem != null)
+        {
+            // Vision needs to know where a camera on the turret was when a frame was taken.
+            shooterSubsystem.recordPanAngle();
+        }
+
         Runtime runtime = Runtime.getRuntime();
         long usedMemoryMB = (runtime.totalMemory() - runtime.freeMemory()) / (1024 * 1024);
         dashboard.putNumber("Memory/UsedMB", usedMemoryMB);
