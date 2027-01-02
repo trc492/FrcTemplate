@@ -22,6 +22,7 @@
 
 package teamcode.subsystems;
 
+import org.wpilib.command3.Mechanism;
 import org.wpilib.driverstation.Alliance;
 import org.wpilib.math.interpolation.TimeInterpolatableBuffer;
 
@@ -83,7 +84,7 @@ import trclib.vision.TrcVision;
  * on the Dashboard, aim the turret by hand, shoot, and record the distance, RPM and tilt of the shots that go in.
  * </p>
  */
-public class Shooter extends TrcSubsystem<Shooter.ButtonAction, Shooter.AnalogAction>
+public class Shooter extends TrcSubsystem<Shooter.ButtonAction, Shooter.AnalogAction> implements Mechanism
 {
     /**
      * This enum specifies what a gamepad button can do with this subsystem.

@@ -22,8 +22,6 @@
 
 package teamcode;
 
-import org.wpilib.command2.Command;
-import org.wpilib.command2.CommandScheduler;
 import org.wpilib.hardware.discrete.AnalogInput;
 import org.wpilib.vision.camera.UsbCamera;
 import org.wpilib.vision.stream.CameraServer;
@@ -87,8 +85,6 @@ public class Robot extends FrcRobot
     // Vision.
     public Vision vision;
     public VisionLocalizer visionLocalizer;
-    // Hybrid mode objects.
-    public Command m_autonomousCommand;
     // Other subsystems.
     public MotorArm motorArmSubsystem;
     public TrcMotor motorArm;
@@ -413,15 +409,6 @@ public class Robot extends FrcRobot
                 dashboard.displayPrintf(7, "%s", FrcAuto.autoChoices);
                 dashboard.putBoolean(Dashboard.DBKEY_AUTO_CHOICES_SUBMIT, false);
             }
-        }
-
-        if (RobotParams.Preferences.hybridMode)
-        {
-            // Runs the Command Based Scheduler. This is responsible for polling buttons, adding newly-scheduled
-            // commands, running already-scheduled commands, removing finished or interrupted commands, and running
-            // subsystem periodic() methods.  This must be called from the robot's periodic block in order for anything
-            // in the Command-based framework to work.
-            CommandScheduler.getInstance().run();
         }
     }   //robotModePeriodic
 

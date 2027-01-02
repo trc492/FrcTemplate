@@ -36,18 +36,28 @@ import trclib.timer.TrcTimer;
  * <ul>
  *   <li>The robot starts where the target is in front of it, preloaded with game elements, and shoots them
  *       (TaskAutoShoot).</li>
- *   <li>It drives to a game element on the ground and picks it up (TaskAutoPickup, by vision if the robot has it).</li>
+ *   <li>It drives to a game element on the ground and picks it up (TaskAutoPickup, by vision if the robot has it). If
+ *       there is nothing to pick up, it tries the next place.</li>
  *   <li>It drives back to the start position and shoots it.</li>
  * </ul>
+ * Every step has a timeout: if the robot is blocked or a sensor fails, it must go on and not wait forever.
+ * CmdAutoStartPos1V3 is the same strategy written as a WPILib Commands v3 command.
+ * <p>
  * Steps whose subsystem the robot doesn't have (no shooter, no intake) are skipped.
  */
 public class CmdAutoStartPos1 extends TrcCommand
 {
     private static final String moduleName = CmdAutoStartPos1.class.getSimpleName();
-    // Where the game element to pick up is, for the red alliance (adjusted for blue), in inches (see RobotParams.Game).
-    private static final TrcPose2d RED_PICKUP_POSE = new TrcPose2d(-200.0, 60.0, 0.0);
+    // Where game elements may be, for the red alliance (adjusted for blue), in inches (see RobotParams.Game).
+    private static final TrcPose2d[] RED_PICKUP_POSES =
+    {
+        new TrcPose2d(-200.0, 60.0, 0.0),
+        new TrcPose2d(-200.0, 0.0, 0.0)
+    };
     private static final int PRELOADED_ELEMENTS = 3;
     private static final double SHOOT_TIMEOUT = 5.0;    // in seconds
+    private static final double DRIVE_TIMEOUT = 5.0;    // in seconds
+    private static final double PICKUP_TIMEOUT = 2.0;   // in seconds
 
     private enum State
     {
@@ -55,6 +65,7 @@ public class CmdAutoStartPos1 extends TrcCommand
         SCORE_PRELOAD,
         GOTO_PICKUP_POS,
         PICKUP_OBJECT,
+        CHECK_PICKUP,
         GOTO_START_POS,
         SCORE_OBJECT,
         DONE
@@ -66,6 +77,7 @@ public class CmdAutoStartPos1 extends TrcCommand
     private final TrcEvent event;
     private final TrcStateMachine<State> sm;
     private TrcPose2d startPose = null;
+    private int pickupIndex = 0;
 
     /**
      * Constructor: Creates an instance of the object.
@@ -94,6 +106,7 @@ public class CmdAutoStartPos1 extends TrcCommand
     @Override
     protected void startCommand()
     {
+        pickupIndex = 0;
         sm.start(State.START);
     }   //startCommand
 
@@ -159,12 +172,16 @@ public class CmdAutoStartPos1 extends TrcCommand
                     break;
 
                 case GOTO_PICKUP_POS:
-                    if (robot.autoPickupTask != null)
+                    if (robot.autoPickupTask != null && pickupIndex < RED_PICKUP_POSES.length)
                     {
                         robot.robotBase.purePursuitDrive.start(
                             new TrcPurePursuitDrive.PathParams()
                                 .setCompletionEvent(event)
-                                .setPath(false, robot.adjustPoseByAlliance(autoChoices.alliance, RED_PICKUP_POSE)));
+                                .setTimeout(DRIVE_TIMEOUT)
+                                .setPath(
+                                    false,
+                                    robot.adjustPoseByAlliance(
+                                        autoChoices.alliance, RED_PICKUP_POSES[pickupIndex])));
                         sm.waitForEvents(State.PICKUP_OBJECT, event);
                     }
                     else
@@ -176,13 +193,33 @@ public class CmdAutoStartPos1 extends TrcCommand
                 case PICKUP_OBJECT:
                     robot.autoPickupTask.autoPickup(
                         null, event, autoChoices.alliance, robot.vision != null);
-                    sm.waitForEvents(State.GOTO_START_POS, event);
+                    sm.waitForEvents(State.CHECK_PICKUP, PICKUP_TIMEOUT, event);
+                    break;
+
+                case CHECK_PICKUP:
+                    if (sm.isTimedout())
+                    {
+                        robot.globalTracer.traceInfo(moduleName, "***** Nothing to pick up.");
+                        robot.autoPickupTask.cancel();
+                    }
+
+                    if (robot.intake.hasObject())
+                    {
+                        sm.setState(State.GOTO_START_POS);
+                    }
+                    else
+                    {
+                        // Try the next place.
+                        pickupIndex++;
+                        sm.setState(State.GOTO_PICKUP_POS);
+                    }
                     break;
 
                 case GOTO_START_POS:
                     robot.robotBase.purePursuitDrive.start(
                         new TrcPurePursuitDrive.PathParams()
                             .setCompletionEvent(event)
+                            .setTimeout(DRIVE_TIMEOUT)
                             .setPath(false, startPose));
                     sm.waitForEvents(State.SCORE_OBJECT, event);
                     break;

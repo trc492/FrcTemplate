@@ -30,6 +30,8 @@ import frclib.driverio.FrcChoiceMenu;
 import frclib.driverio.FrcDashboard;
 import frclib.robotcore.FrcRobot;
 import teamcode.autocommands.CmdAutoStartPos1;
+import teamcode.autocommands.CmdAutoStartPos1V3;
+import trclib.command.CmdCoroutine;
 import trclib.command.CmdPidDrive;
 import trclib.command.CmdPurePursuitDrive;
 import trclib.command.CmdTimedDrive;
@@ -51,10 +53,10 @@ public class FrcAuto implements TrcRobot.RobotMode
     public enum AutoStrategy
     {
         AUTO,
+        AUTO_V3,
         PP_DRIVE,
         PID_DRIVE,
         TIMED_DRIVE,
-        HYBRID_MODE_AUTO,
         DO_NOTHING
     }   //enum AutoStrategy
 
@@ -120,17 +122,11 @@ public class FrcAuto implements TrcRobot.RobotMode
             allianceMenu.addChoice("Red", Alliance.RED, true, false);
             allianceMenu.addChoice("Blue", Alliance.BLUE, false, true);
 
-            if (RobotParams.Preferences.hybridMode)
-            {
-                autoStrategyMenu.addChoice("Hybrid-mode Auto", AutoStrategy.HYBRID_MODE_AUTO);
-            }
-            else
-            {
-                autoStrategyMenu.addChoice("Auto", AutoStrategy.AUTO);
-                autoStrategyMenu.addChoice("Pure Pursuit Drive", AutoStrategy.PP_DRIVE);
-                autoStrategyMenu.addChoice("PID Drive", AutoStrategy.PID_DRIVE);
-                autoStrategyMenu.addChoice("Timed Drive", AutoStrategy.TIMED_DRIVE);
-            }
+            autoStrategyMenu.addChoice("Auto", AutoStrategy.AUTO);
+            autoStrategyMenu.addChoice("Auto (Commands v3)", AutoStrategy.AUTO_V3);
+            autoStrategyMenu.addChoice("Pure Pursuit Drive", AutoStrategy.PP_DRIVE);
+            autoStrategyMenu.addChoice("PID Drive", AutoStrategy.PID_DRIVE);
+            autoStrategyMenu.addChoice("Timed Drive", AutoStrategy.TIMED_DRIVE);
             autoStrategyMenu.addChoice("Do Nothing", AutoStrategy.DO_NOTHING, true, true);
 
             autoStartPosMenu.addChoice("Start Position 1", AutoStartPos.START_POS_1, true, false);
@@ -197,6 +193,7 @@ public class FrcAuto implements TrcRobot.RobotMode
     public static final AutoChoices autoChoices = new AutoChoices();
     private final Robot robot;
     private final TrcCommand auto;
+    private final TrcCommand autoV3;
     // Drives the path file of the dashboard, null if there is no drive base.
     private final CmdPurePursuitDrive pathAuto;
     private boolean pathLoaded = false;
@@ -214,6 +211,7 @@ public class FrcAuto implements TrcRobot.RobotMode
         //
         this.robot = robot;
         auto = new CmdAutoStartPos1(robot, autoChoices);
+        autoV3 = new CmdCoroutine(new CmdAutoStartPos1V3(robot, autoChoices).createCommand());
         pathAuto = robot.robotBase != null?
             new CmdPurePursuitDrive(
                 moduleName + ".pathAuto", robot.robotBase.driveBase,
@@ -293,6 +291,13 @@ public class FrcAuto implements TrcRobot.RobotMode
                 }
                 break;
 
+            case AUTO_V3:
+                if (robot.robotBase != null)
+                {
+                    autoCommand = autoV3;
+                }
+                break;
+
             case PP_DRIVE:
                 if (pathLoaded)
                 {
@@ -328,7 +333,6 @@ public class FrcAuto implements TrcRobot.RobotMode
                 }
                 break;
 
-            case HYBRID_MODE_AUTO:
             case DO_NOTHING:
             default:
                 break;
