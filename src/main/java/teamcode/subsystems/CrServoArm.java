@@ -291,10 +291,9 @@ public class CrServoArm extends TrcSubsystem<CrServoArm.ButtonAction, CrServoArm
      * cos(angle - HORIZONTAL_POS).
      *
      * @param motor specifies the motor for determining its gravity comp power.
-     * @param currPower specifies the current applied PID power (not used).
      * @return calculated compensation power.
      */
-    private double getGravityComp(TrcMotor motor, double currPower)
+    private double getGravityComp(TrcMotor motor)
     {
         double kG = tuneGravityKg != null? tuneGravityKg: Params.GRAVITY_KG;
 

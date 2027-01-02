@@ -153,8 +153,8 @@ public class Elevator extends TrcSubsystem<Elevator.ButtonAction, Elevator.Analo
 
         // Applies with and without PID control: full power of a strong motor can damage the mechanism.
         public static final double POWER_LIMIT                  = 0.5;
-        // Gravity compensation: GRAVITY_KG holds the elevator at any height. Same units as the feedforward: volts
-        // with voltage gain enabled in posPidParams, power otherwise. The PID control of a SPARK MAX can't add it.
+        // Gravity compensation: GRAVITY_KG holds the elevator at any height. It is in volts with
+        // voltage gain enabled in posPidParams and with the PID control of the motor controller, in power otherwise.
         // Characterization measures it.
         public static final double GRAVITY_KG                   = 0.21;
         public static final double ZERO_CAL_POWER               = -0.1;
@@ -269,10 +269,9 @@ public class Elevator extends TrcSubsystem<Elevator.ButtonAction, Elevator.Analo
      * power when the position PID uses voltage gain.
      *
      * @param motor specifies the motor for determining its gravity comp power.
-     * @param currPower specifies the current applied PID power (not used).
      * @return calculated compensation power.
      */
-    private double getGravityComp(TrcMotor motor, double currPower)
+    private double getGravityComp(TrcMotor motor)
     {
         double gravityComp = tuneGravityKg != null? tuneGravityKg: Params.GRAVITY_KG;
         TrcMotor.PidParams pidParams = motor.getPositionPidParameters();

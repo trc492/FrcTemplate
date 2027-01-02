@@ -175,8 +175,8 @@ public class MotorArm extends TrcSubsystem<MotorArm.ButtonAction, MotorArm.Analo
         // Applies with and without PID control: full power of a strong motor can damage the mechanism.
         public static final double POWER_LIMIT                  = 0.5;
         // Gravity compensation: GRAVITY_KG holds the arm horizontal (HORIZONTAL_POS); at another angle it is
-        // GRAVITY_KG*cos(angle - HORIZONTAL_POS). Same units as the feedforward: volts with voltage gain enabled in
-        // posPidParams, power otherwise. The PID control of a SPARK MAX can't add it. Characterization measures it.
+        // GRAVITY_KG*cos(angle - HORIZONTAL_POS). It is in volts with voltage gain enabled in posPidParams
+        // and with the PID control of the motor controller, in power otherwise. Characterization measures it.
         public static final double HORIZONTAL_POS               = 0.0;
         public static final double GRAVITY_KG                   = 0.25;
         public static final double ZERO_CAL_POWER               = -0.1;
@@ -312,10 +312,9 @@ public class MotorArm extends TrcSubsystem<MotorArm.ButtonAction, MotorArm.Analo
      * cos(angle - HORIZONTAL_POS), converted from volts to power when the position PID uses voltage gain.
      *
      * @param motor specifies the motor for determining its gravity comp power.
-     * @param currPower specifies the current applied PID power (not used).
      * @return calculated compensation power.
      */
-    private double getGravityComp(TrcMotor motor, double currPower)
+    private double getGravityComp(TrcMotor motor)
     {
         double kG = tuneGravityKg != null? tuneGravityKg: Params.GRAVITY_KG;
         double gravityComp = kG*charParams.getGravity(motor.getPosition());

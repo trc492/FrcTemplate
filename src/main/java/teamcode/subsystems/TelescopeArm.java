@@ -553,10 +553,9 @@ public class TelescopeArm extends TrcSubsystem<TelescopeArm.ButtonAction, Telesc
      * horizontal), or kG without an elbow.
      *
      * @param motor specifies the motor for determining its gravity comp power.
-     * @param currPower specifies the current applied PID power (not used).
      * @return calculated compensation power.
      */
-    private double getTelescopeGravityComp(TrcMotor motor, double currPower)
+    private double getTelescopeGravityComp(TrcMotor motor)
     {
         double gravityComp = tuneTelescopeKg != null? tuneTelescopeKg: TelescopeParams.GRAVITY_KG;
 
@@ -573,10 +572,9 @@ public class TelescopeArm extends TrcSubsystem<TelescopeArm.ButtonAction, Telesc
      * (between GRAVITY_KG_RETRACTED and GRAVITY_KG_EXTENDED) times cos(angle - HORIZONTAL_POS).
      *
      * @param motor specifies the motor for determining its gravity comp power.
-     * @param currPower specifies the current applied PID power (not used).
      * @return calculated compensation power.
      */
-    private double getElbowGravityComp(TrcMotor motor, double currPower)
+    private double getElbowGravityComp(TrcMotor motor)
     {
         double kgRetracted = tuneElbowKgRetracted != null? tuneElbowKgRetracted: ElbowParams.GRAVITY_KG_RETRACTED;
         double kgExtended = tuneElbowKgExtended != null? tuneElbowKgExtended: ElbowParams.GRAVITY_KG_EXTENDED;
